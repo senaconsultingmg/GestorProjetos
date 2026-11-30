@@ -1,5 +1,7 @@
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _base import HTML, SHOTS
 from playwright.sync_api import sync_playwright
-HTML='file:///home/claude/proto/obras2.html'
 def F(n):return {'name':n,'mimeType':'application/pdf','buffer':b'x'}
 def up(pg,sel_t,val,inp,nome):
     pg.select_option(sel_t,val); pg.set_input_files(inp,files=[F(nome)]); pg.click('button[data-a=arq-enviar][data-id='+inp[1:]+']')

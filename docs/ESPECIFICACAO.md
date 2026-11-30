@@ -1,6 +1,6 @@
 # Especificação — Projetos e Obras (React + PostgreSQL + Tailwind)
 
-Versão de 26/11/2026. Este documento define o que será construído no módulo Projetos e Obras do Portal Processos, a partir do protótipo validado, e em que ordem.
+Versão de 30/11/2026. Este documento define o que será construído no módulo Projetos e Obras do Portal Processos, a partir do protótipo validado, e em que ordem.
 
 ## 1. Visão e escopo
 
@@ -15,12 +15,13 @@ O módulo controla projetos executados com recursos de parceiros (termos de fome
 - Orçamento em fluxo de caixa mensal, com verbas, itens, receitas, rendimentos e bloqueio de itens.
 - Lançamentos com comprovantes e cotações (inicial e na prestação).
 - Prestação de contas por ação, calendário, atendidos (alunos e atendidos), turmas, frequência e notas.
+- Equipe (staff): cargos como itens de mão de obra do orçamento, pessoas, documentos pessoais protegidos e prestação mensal por pessoa.
 - Patrimônio do projeto, auditoria, relatórios e indicadores.
 - Arquivos em destinos configuráveis: Supabase Storage, Google Drive ou bucket S3.
 
-**Fora do escopo desta versão:** contabilidade completa, folha de pagamento, emissão de nota fiscal e integração bancária automática.
+**Fora do escopo desta versão:** contabilidade completa, cálculo de folha de pagamento (o módulo recebe os valores já calculados pela folha e os comprova), emissão de nota fiscal e integração bancária automática.
 
-**Premissa:** o protótipo (dados fictícios, arquivo em `prototipo/`) é a referência de comportamento. Onde esta especificação divergir dele, vale o que está escrito aqui.
+**Premissa:** o protótipo (dados fictícios, arquivo em `prototipo/`) é a referência de comportamento das telas. Onde esta especificação divergir dele, vale o que está escrito aqui. O protótipo simplifica de propósito: dados em memória, só nomes de arquivos, senha fixa `1234` nas áreas protegidas, data de hoje fixa em 23/11/2026 e troca de perfil pelo seletor "Ver como".
 
 ## 2. Arquitetura
 
@@ -39,7 +40,7 @@ flowchart LR
 
 Cada arquivo guarda o destino onde foi salvo; trocar o principal não move os antigos.
 
-Decisões: **Supabase** hospeda banco, login e funções de servidor; o módulo entra no portal com o mesmo login; há **uma única organização**. O código vai para um repositório Git, com migrações SQL versionadas e um ambiente de homologação separado da produção.
+Decisões: **Supabase** hospeda banco, login e funções de servidor; o módulo entra no portal com o mesmo login; há **uma única organização** (ver 2.1: se o portal tiver várias empresas, o projeto passa a ter `empresa_id`). O código vai para um repositório Git, com migrações SQL versionadas e um ambiente de homologação separado da produção.
 
 - **Front-end:** React com TypeScript e Tailwind CSS. A regra de negócio crítica (saldos, travas, permissões) não fica só na tela: o banco e as funções também a aplicam.
 - **Banco:** PostgreSQL com tabelas relacionais e chaves estrangeiras. JSON só para campos realmente livres, como o texto da prestação.
@@ -282,7 +283,7 @@ flowchart TD
   F0["Preparação<br/>Repositório Git, homologação, projeto Supabase, rotina de entrega"] --> G0{{"Portão: especificação aprovada e homologação funcionando"}}
   G0 --> F1["Fase 1 · Base<br/>Cadastro, plano de trabalho, orçamento, perfis e usuários"]
   F1 --> G1{{"Portão: totais do orçamento iguais à planilha real e permissões testadas"}}
-  G1 --> F2["Fase 2 · Dinheiro e arquivos<br/>Lançamentos, cotações, prestação mensal e por ação, destinos de arquivo"]
+  G1 --> F2["Fase 2 · Dinheiro e arquivos<br/>Lançamentos, cotações, prestação mensal e por ação, equipe (staff), destinos de arquivo"]
   F2 --> G2{{"Portão: saldos iguais ao financeiro e arquivos nos 3 destinos"}}
   G2 --> F3["Fase 3 · Execução física<br/>Atendidos, turmas, calendário, frequência, notas, acompanhamento"]
   F3 --> G3{{"Portão: log de acesso completo e status dos atendidos correto"}}
@@ -312,15 +313,18 @@ Cada fase só é liberada para o próximo passo quando passar nos testes abaixo,
 | 1 · Segurança | Usuário sem a função não lê nem grava, mesmo chamando a API | Testes automatizados de RLS por perfil |
 | 2 · Lançamentos e prestação | Lançamento em mês travado ou item bloqueado é recusado; cotações e justificativa funcionam; saldos batem | Casos de borda e conferência com o financeiro |
 | 2 · Arquivos | Imagem reduzida mantém EXIF; nome padrão correto; arquivo vai ao destino principal e à cópia; link temporário respeita permissão | Envio real aos 3 tipos de destino |
+| 2 · Equipe (staff) | Item de mão de obra calcula o orçado; vaga não excede a quantidade; prestação só completa com documentos obrigatórios; salário líquido vira lançamento do item; devolução e reenvio funcionam | Roteiro com a folha real de 1 mês |
 | 3 · Atendidos e calendário | Vaga só abre com saída ou transferência; desativar e reativar repetidas vezes mantém o status correto; frequência calculada confere | Roteiro com turmas reais |
-| 3 · LGPD | Cada leitura de dado protegido aparece no log | Consulta ao log após o roteiro |
+| 3 · LGPD | Cada leitura de dado protegido (atendidos e documentos pessoais da equipe) aparece no log | Consulta ao log após o roteiro |
 | 4 · Relatórios e auditoria | Relatório por ação e período bate com o calendário; ZIP traz todos os comprovantes e um índice correto | Comparar com a prestação entregue ao parceiro |
+
+**Testes do protótipo:** `prototipo/testar.sh` roda os testes de navegador que provam as regras já aceitas (anexos, cotações, documentos do item, relatório, armazenamento, atendidos, orçamento, equipe). Eles servem de roteiro para os testes automatizados do sistema real.
 
 **Qualidade contínua:** testes automatizados das regras de saldo, trava e permissão; revisão de código antes de cada entrega; migrações testadas em homologação antes da produção; backup conferido antes de cada migração.
 
 ## 9. Decisões pendentes
 
-Decididas: Supabase como hospedagem, módulo dentro do portal com o mesmo login, uma única organização, padrão LGPD com log de acesso, campo opcional de ação no lançamento, patrimônio unificado com o módulo Ativos, homologação em ramificação do Supabase e avisos no sistema (e-mail na fase 4). Abertas: itens 5, 6, 7, 8, 10 e 11; os decididos seguem na tabela marcados.
+Decididas: Supabase como hospedagem, módulo dentro do portal com o mesmo login, uma única organização (a rever com o esquema do portal, seção 2.1), padrão LGPD com log de acesso, campo opcional de ação no lançamento, patrimônio unificado com o módulo Ativos, homologação em ramificação do Supabase e avisos no sistema (e-mail na fase 4). Abertas: itens 5, 6, 7, 8, 10 e 11; os decididos seguem na tabela marcados.
 
 | # | Pergunta | Por que importa | Recomendação |
 | --- | --- | --- | --- |
@@ -335,6 +339,11 @@ Decididas: Supabase como hospedagem, módulo dentro do portal com o mesmo login,
 | 9 | Avisos por e-mail (devolução, prazo de prestação, mês travado)? | Exige serviço de e-mail e regras de envio | Decidido: avisos no sistema agora; e-mail na fase 4 |
 | 10 | O relatório também precisa sair em Word, além do PDF? | Muda o formato de geração | PDF primeiro; Word só se o parceiro exigir |
 | 11 | Quem será o responsável por validar cada fase nos testes? | Os portões dependem de alguém que aceite | Um usuário-chave por fase (financeiro na 2, coordenação na 3) |
+| 12 | Esquema do Portal Processos (empresas, usuários, grupos, setores, papéis) | Define as chaves estrangeiras e a RLS do módulo (seção 2.1) | Exportar a estrutura do banco do portal antes da Preparação |
+| 13 | Equipe: só o salário líquido vai ao realizado do orçamento? | Hoje o saldo do item de mão de obra fica maior que o real (encargos e benefícios não entram) | Levar também outros ganhos e encargos/despesas, como lançamentos separados do mesmo item |
+| 14 | Equipe: lançamento por pessoa/mês ou por cargo/mês? | Muda o que o parceiro vê na prestação | Manter por pessoa (permite devolver uma só) e agrupar no relatório |
+| 15 | Equipe: provisões (13º, férias, rescisão) e dados de CPF/bancários exigidos pelo parceiro? | Itens fixos a comprovar e dados sensíveis | Confirmar com o parceiro; dados sensíveis só na área protegida |
+| 16 | Importação de lançamentos por planilha modelo (analisada, não implementada) | Reduz digitação; o navegador não lê arquivos por link do Excel | Planilha + arquivos juntos (pasta ou ZIP), ligados pelo nome, com tela de conferência |
 
 ## 10. Integração com RM e Fluig (proposta, fase opcional)
 

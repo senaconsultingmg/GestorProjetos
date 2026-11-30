@@ -1,26 +1,51 @@
 # GestorProjetos — contexto para quem continuar o trabalho
 
-Módulo **Projetos e Obras** do Portal Processos (Sena Consulting). Leia nesta ordem antes de qualquer mudança:
+Módulo **Projetos e Obras** do Portal Processos (Sena Consulting). Estado em 30/11/2026: **especificação e protótipo em validação com o dono do produto; código do sistema real ainda não iniciado.** O próximo passo previsto é a fase de **Preparação** (seção 7 da especificação), que depende do esquema do banco do portal (pendência 12).
 
-1. `docs/ESPECIFICACAO.md` — especificação completa (escopo, perfis, regras, modelo de dados, fases, testes). **É a fonte da verdade.**
-2. `docs/DECISOES.md` — decisões já tomadas, preferências do dono do produto e o que ainda está em aberto.
-3. `prototipo/projetos-e-obras.html` — protótipo navegável com dados fictícios (abra no navegador). Ele mostra o comportamento esperado de cada tela; em caso de dúvida, o protótipo + a especificação valem como "requisito aceito".
-4. `prototipo/fonte/` — código-fonte do protótipo em partes (dados, lógica, telas, formulários, ações). `prototipo/construir.sh` junta tudo. `prototipo/testes/` tem os testes de navegador (Playwright, Python) que provam as regras.
+## Leia nesta ordem antes de qualquer mudança
+
+1. `docs/ESPECIFICACAO.md` — especificação completa. **É a fonte da verdade**: onde divergir do protótipo, vale ela.
+2. `docs/DECISOES.md` — decisões tomadas, regras que surgiram da prática, preferências do dono do produto e o que está em aberto.
+3. `docs/HISTORICO.md` — linha do tempo dos pedidos: explica por que cada regra existe e o que já foi recusado.
+4. `prototipo/projetos-e-obras.html` — protótipo navegável (abra no navegador; troque o perfil em "Ver como"). Mostra o comportamento esperado de cada tela.
+
+## Estrutura
+
+```
+docs/                     especificação, decisões, histórico
+prototipo/
+  projetos-e-obras.html   gerado por construir.sh — não edite à mão
+  fonte/                  código do protótipo, concatenado nesta ordem:
+    a_head.html             estilos e esqueleto (barra lateral, topo)
+    b_data.js               catálogo de funções, perfis, usuários e dados de exemplo
+    c_logic.js              regras: saldos, cotações, documentos exigidos, nomes de arquivo, imagens
+    d_views.js              telas (abas do projeto, orçamento, administração)
+    e_forms.js              formulários (lançamento, item do orçamento, atendidos…)
+    g_staff.js              equipe (staff): item de mão de obra, pessoas, prestação mensal
+    f_actions.js            eventos (cliques, mudanças, envio de arquivos)
+    z_tail.html
+  construir.sh            junta a fonte e confere a sintaxe
+  testar.sh               constrói e roda todos os testes; sai com erro se algum falhar
+  testes/                 testes de navegador (Playwright, Python); _base.py resolve os caminhos
+```
 
 ## Pilha alvo
-React + TypeScript + Tailwind + PostgreSQL no Supabase; módulo dentro do Portal Processos, com o mesmo login. Regras críticas (saldos, travas de mês, permissões, cotações, documentos obrigatórios) devem ser aplicadas também no banco e em funções de servidor, não só na tela.
+React + TypeScript + Tailwind + PostgreSQL no Supabase, dentro do Portal Processos e com o mesmo login; cadastros de empresas, usuários, grupos, setores e papéis vêm do portal (seção 2.1). Regras críticas (saldos, travas de mês, permissões, cotações, documentos obrigatórios, vagas da equipe) também no banco (RLS, restrições, funções), não só na tela.
 
 ## Como trabalhar
-- Portuguesa do Brasil em tudo que o usuário vê, nas mensagens e nos commits.
-- Mudou comportamento? Atualize `docs/ESPECIFICACAO.md` e o protótipo (fonte + HTML) na mesma mudança, e rode os testes.
-- O protótipo guarda só nomes de arquivos (sem conteúdo) e dados em memória; o sistema real guarda arquivos no destino configurado e abre por link assinado.
-- Nada é apagado de verdade nos dados do negócio (histórico e log de acesso); veja a seção 6 da especificação.
-- Commits terminam com as linhas de coautoria combinadas no projeto.
+- Português do Brasil em tudo que o usuário vê, nas mensagens e nos commits.
+- Mudou comportamento? Na mesma mudança: edite `prototipo/fonte/`, rode `prototipo/testar.sh`, atualize `docs/ESPECIFICACAO.md`, `docs/DECISOES.md` (se for decisão) e acrescente uma linha em `docs/HISTORICO.md`.
+- Ideia nova do dono do produto: analise e responda; **implemente só quando ele mandar**.
+- O protótipo simplifica de propósito: dados em memória, só nomes de arquivos, senha fixa `1234` nas áreas protegidas, hoje = 23/11/2026. Não leve essas simplificações para o sistema real.
+- Nada é apagado de verdade nos dados do negócio (histórico e log de acesso); seção 6 da especificação.
+- Commits terminam com as linhas de coautoria combinadas na sessão.
 
-## Rodar o protótipo e os testes
+## Rodar
 ```
-./prototipo/construir.sh                 # gera prototipo/projetos-e-obras.html
-pip install playwright && playwright install chromium
-python3 prototipo/testes/o_t.py          # cada teste abre o HTML e imprime o resultado; procure por "Traceback" ou "Error"
+pip install playwright && playwright install chromium   # uma vez; precisa também de node
+./prototipo/testar.sh                                    # constrói e testa tudo
 ```
-Os testes apontam para o HTML por caminho fixo (`/home/claude/proto/obras2.html`); ajuste a constante no topo de cada arquivo ao rodar em outra máquina.
+
+## Onde mais existe material (e o que vale)
+- Protótipo publicado como artifact no claude.ai (mesmo HTML deste repositório).
+- Havia uma cópia da especificação no Claude Docs; ela **não é mais atualizada**. Vale a deste repositório.

@@ -1,3 +1,6 @@
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _base import HTML, SHOTS
 import base64
 from playwright.sync_api import sync_playwright
 PNG=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
@@ -5,7 +8,7 @@ errs=[]
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1300,'height':900})
     pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.goto('file:///home/claude/proto/obras2.html'); pg.click('text=Escola de Futebol Bairro Esperança >> nth=0')
+    pg.goto(HTML); pg.click('text=Escola de Futebol Bairro Esperança >> nth=0')
     pg.select_option('#role','coord'); pg.click('.tabs >> text=Atendidos')
     print([o.inner_text() for o in pg.locator('#alct option').all()])
     pg.locator('tr.click').first.click(); pg.click('[data-a=fechar]') if False else None

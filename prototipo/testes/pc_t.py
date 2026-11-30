@@ -1,3 +1,6 @@
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _base import HTML, SHOTS
 import base64,struct,zlib
 from playwright.sync_api import sync_playwright
 def png():
@@ -8,7 +11,7 @@ errs=[]
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1300,'height':900})
     pg.on('pageerror',lambda e:errs.append('PAGEERR '+str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
-    pg.goto('file:///home/claude/proto/obras2.html'); pg.click('text=Escola de Futebol Bairro Esperança >> nth=0')
+    pg.goto(HTML); pg.click('text=Escola de Futebol Bairro Esperança >> nth=0')
     print([x.inner_text() for x in pg.locator('#role option').all()])
     pg.select_option('#role','assist'); pg.click('.tabs >> text=Plano de trabalho')
     pg.locator('.card',has_text='Torneio de integração').locator('button[data-a=pc-abrir]').first.click()
@@ -21,7 +24,7 @@ with sync_playwright() as p:
     print('img no texto:',pg.locator('#pce img').count())
     pg.select_option('#pct','PDF'); pg.set_input_files('#pcf',files=[{'name':'rel.pdf','mimeType':'application/pdf','buffer':b'x'}])
     print('texto mantido:',pg.inner_text('#pce')[:40],'| imgs',pg.locator('#pce img').count(),'| anexos',pg.locator('.chip').count())
-    pg.screenshot(path='/tmp/shots/pc1.png',full_page=True)
+    pg.screenshot(path=os.path.join(SHOTS,'pc1.png'),full_page=True)
     pg.click('button[data-a=pc-enviar]'); print(pg.inner_text('#toast'))
     pg.select_option('#role','analista')
     pg.click('button[data-a=pc-dev]'); print('sem motivo:',pg.inner_text('#le')); pg.fill('#pcm','Falta foto'); pg.click('button[data-a=pc-dev]'); print(pg.inner_text('#toast'))
@@ -30,5 +33,5 @@ with sync_playwright() as p:
     pg.locator('table.gx tr',has_text='Rendimento da aplicação').first.locator('button.mais').last.click(); pg.fill('#rcv','140'); pg.fill('#rcs','Rendimento nov'); pg.set_input_files('#rcf',files=[{'name':'e.pdf','mimeType':'application/pdf','buffer':b'x'}]); pg.click('button[data-a=rcb-salvar]'); print(pg.inner_text('#toast'))
     pg.select_option('#role','assist'); pg.click('.tabs >> text=Orçamento'); print('assist mais rend:',pg.locator('table.gx tr',has_text='Rendimento da aplicação').first.locator('button.mais').count(),'doação',pg.locator('table.gx tr',has_text='Parcela mensal').first.locator('button.mais').count())
     pg.locator('table.gx tr',has_text='Lanche').first.locator('button.mais').last.click(); print('conta:',pg.inner_text('#lcx')); pg.keyboard.press('Escape')
-    pg.screenshot(path='/tmp/shots/pc2.png')
+    pg.screenshot(path=os.path.join(SHOTS,'pc2.png'))
     print('ERROS:',errs); b.close()

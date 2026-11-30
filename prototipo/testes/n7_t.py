@@ -1,10 +1,13 @@
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _base import HTML, SHOTS
 from playwright.sync_api import sync_playwright
 errs=[]
 def T(pg,l):print(l,'|',pg.inner_text('#toast').replace('\n',' '))
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1300,'height':900})
     pg.on('pageerror',lambda e:errs.append('PAGEERR '+str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
-    pg.goto('file:///home/claude/proto/obras2.html')
+    pg.goto(HTML)
     pg.select_option('#role','coord'); pg.wait_for_timeout(100)
     print('coord lista:',pg.inner_text('#app')[:400].replace('\n',' | '))
     pg.click('button[data-a=pf][data-id=inativos]'); print('inativos:',pg.inner_text('#app')[:300].replace('\n',' | '))
@@ -13,7 +16,7 @@ with sync_playwright() as p:
     print(pg.inner_text('#app')[:200].replace('\n',' | '))
     pg.select_option('#role','coord'); pg.click('.tabs >> text=Cadastro'); pg.wait_for_timeout(100)
     t=pg.inner_text('#app'); print('Horta cad: inativo' , 'Projeto encerrado' in t, 'Histórico de alterações do cadastro' in t, 'Editar dados' in t)
-    pg.screenshot(path='/tmp/shots/n7a.png',full_page=True)
+    pg.screenshot(path=os.path.join(SHOTS,'n7a.png'),full_page=True)
     pg.click('button[data-a=lista]') if pg.locator('button[data-a=lista]').count() else None
     pg.select_option('#role','coord'); pg.click('button[data-a=pf][data-id=ativos]'); pg.click('text=Escola de Futebol Bairro Esperança >> nth=0')
     pg.click('.tabs >> text=Patrimônio'); print('pat:',pg.inner_text('#app')[:300].replace('\n',' | '))

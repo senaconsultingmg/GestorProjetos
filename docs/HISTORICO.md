@@ -1,0 +1,31 @@
+# Histórico de pedidos e decisões
+
+Linha do tempo de como o protótipo e a especificação chegaram ao estado atual. Serve para quem continuar entender **por que** algo é como é, sem precisar da conversa original. O detalhe de cada regra está em `ESPECIFICACAO.md`; aqui fica o caminho.
+
+## Novembro de 2026 — protótipo e especificação
+
+| # | Pedido do dono do produto | O que foi feito |
+| --- | --- | --- |
+| 1 | Protótipo do módulo Projetos e Obras (cadastro em etapas, plano de trabalho, orçamento mensal, lançamentos, prestação, calendário, alunos, acompanhamento, auditoria, patrimônio, prestadores) | Protótipo de página única com dados fictícios e perfis de acesso |
+| 2 | Imagens grandes, relatório de execução, armazenamento de arquivos | Redução de imagens no navegador mantendo EXIF; relatório por ação e período (`rel_emite`); tela de destinos de arquivo (Storage, Drive, bucket) com principal, cópia e teste de conexão |
+| 3 | Planilha do orçamento ampliável e pergunta sobre a pilha | Botão "Ampliar planilha" (tela cheia); pilha definida: React + TypeScript + Tailwind + Supabase |
+| 4 | Criar a especificação | `ESPECIFICACAO.md` (escopo, arquitetura, permissões, regras, modelo de dados, LGPD, fases com portões, testes, decisões) |
+| 5 | Correções na especificação e pergunta sobre RM/Fluig | Seção 10: integração opcional, somente leitura |
+| 6 | Atendidos e ação genérica | Categoria aluno/atendido, foto, documentos em área restrita, matrícula em várias ações; ação genérica com texto rico e anexos |
+| 7 | Cotação: item com 3 orçamentos dispensa cotação no lançamento | Regra `cotDispI`/`reqCot`; exceção "cotação por medição" |
+| 8 | Documentos exigidos por item (1ª versão recusada: campo de texto livre) | Lista de documentos por item: padrão NF/recibo, comprovante, foto + personalizados, cada um obrigatório ou opcional |
+| 9 | Nome do arquivo muito longo | `<processo sem ano>_<ddmmaaaaHHMM>_<original>`, máx. 80 caracteres |
+| 10 | Anexo: escolher arquivo → categoria → **Enviar** | Fluxo em três passos em todas as telas; arquivo escolhido e não enviado impede salvar |
+| 11 | Ler/baixar anexo no navegador? Importar lançamentos por planilha com links para arquivos? | Resposta: no sistema real, link assinado (abrir e baixar). Planilha: o navegador não segue links do Excel; solução = planilha + arquivos juntos, ligados pelo nome. **Só analisado, não implementado** |
+| 12 | Layout com barra lateral (referência: Portal Tripolo) | Barra lateral escura, topo com busca, trilha, etapas em círculos, painel de resumo |
+| 13 | Módulo compartilhando empresas, usuários, grupos, setores e papéis do portal; continuar em outro chat | Seção 2.1 da especificação; `CLAUDE.md`, `DECISOES.md`, fonte e testes do protótipo no repositório |
+| 14 | Staff: vagas no cadastro e prestação mensal | 1ª versão separada do orçamento (substituída) |
+| 15 | Reformular staff ligado ao orçamento, com situação mensal (trabalhando/afastado), funções e ações | Cargo = item de mão de obra; prestação por pessoa gera lançamento no item |
+| 16 | Item de mão de obra com contrato, carga horária, encargos/benefícios com documento exigido e obrigatoriedade, rubrica; documentos pessoais protegidos; prestação com líquido, outros ganhos e encargos | Estado atual (seção 4.6a). **O salário líquido vai ao orçamento.** Função `staff_dados` |
+| 17 | Revisar o material de continuidade | Testes portáveis (`prototipo/testar.sh`), `HISTORICO.md`, especificação e `CLAUDE.md` revisados |
+
+## Lições sobre como o dono do produto trabalha
+
+- Prefere ver funcionando no protótipo antes de discutir; responde com ajustes finos.
+- Recusa simplificações do que pediu (item 8 e 14 são exemplos). Na dúvida, implemente a versão mais completa e pergunte só o que é decisão de negócio.
+- Ideias novas: analisar e **só implementar quando ele mandar** (item 11).
