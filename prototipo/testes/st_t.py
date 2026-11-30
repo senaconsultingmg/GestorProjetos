@@ -10,7 +10,7 @@ with sync_playwright() as p:
     pg.screenshot(path='/tmp/st1.png')
     print(pg.inner_text('.kpi').replace('\n',' '))
     # nova pessoa: 3 ocupadas de 4
-    pg.click('[data-a=st-nova]'); pg.fill('#sn','Paulo Reis'); pg.fill('#sc','Monitor'); pg.fill('#sa','2026-11-03'); pg.fill('#ss','2000'); pg.fill('#sb','Vale-transporte: 200,00\nVale-refeição: 600')
+    pg.click('[data-a=st-nova]'); pg.fill('#sn','Paulo Reis'); pg.click('[data-a=st-salvar]'); print('sem cargo:',pg.inner_text('#le').replace('\n',' ')); pg.select_option('#sg','V4'); print('pre:',pg.input_value('#ss'),pg.input_value('#sv')); pg.fill('#sa','2026-11-03'); pg.fill('#sb','Vale-transporte: 200,00\nVale-refeição: 600')
     pg.click('[data-a=st-salvar]'); print('livres:',pg.inner_text('.kpi >> nth=2').replace('\n',' '))
     pg.click('[data-a=st-nova]'); print('quinta:',pg.inner_text('.mb')[:140].replace('\n',' ')); pg.click('[data-a=fechar]')
     # prestação nov do Paulo
@@ -34,8 +34,12 @@ with sync_playwright() as p:
     pg.click('[data-a=st-devolver]'); pg.click('[data-a=st-devolver-ok]'); print('e:',pg.inner_text('#le'))
     pg.fill('#pp','Falta guia do FGTS.'); pg.click('[data-a=st-devolver-ok]'); print(pg.inner_text('.alert.bad').replace('\n',' '))
     pg.select_option('#role','coord'); pg.click('.tabs >> text=Cadastro'); pg.click('.tabs >> text=Cadastro')
-    pg.click('[data-a=vagas-edit]'); pg.fill('#vg','2'); pg.click('[data-a=vagas-salvar]'); print('red:',pg.inner_text('#le'))
-    pg.fill('#vg','6'); pg.click('[data-a=vagas-salvar]'); print(pg.inner_text('#toast'))
+    print(pg.inner_text('.card:has(h3:text("cargos e vagas"))')[:200].replace('\n',' | '))
+    pg.click('[data-a=vaga-edit][data-id=V4]'); pg.fill('#vq','0'); pg.click('[data-a=vaga-salvar]'); print('q0:',pg.inner_text('#le').replace('\n',' '))
+    pg.fill('#vq','1'); pg.fill('#vo','Sábados também.'); pg.click('[data-a=vaga-salvar]'); print(pg.inner_text('#toast'))
+    pg.click('[data-a=vaga-rm][data-id=V4]'); print('rm:',pg.inner_text('.mb')[:90].replace('\n',' ')); pg.click('[data-a=fechar]')
+    pg.click('[data-a=vaga-nova]'); pg.fill('#vc','Professor(a) de futebol'); pg.fill('#vq','2'); pg.fill('#vs','3000'); pg.fill('#vb','Vale-transporte: 220'); pg.fill('#vo','Licenciatura em Educação Física'); pg.click('[data-a=vaga-salvar]'); print(pg.inner_text('#toast'), 'total', pg.evaluate("stMax()"))
+    pg.click('[data-a=vaga-rm][data-id='+pg.evaluate("D.staffVagas[4].id")+']'); pg.click('[data-a=vaga-rm-ok]'); print('após remover', pg.evaluate("stMax()"))
     pg.select_option('#role','fin'); print('fin tabs',[x.inner_text() for x in pg.locator('.tabs button').all()])
     pg.select_option('#role','dir'); pg.click('.tabs >> text=Equipe'); print(pg.locator('[data-a=st-nova]').count(), 'mask' in pg.content())
     pg.screenshot(path='/tmp/st2.png'); print(errs)

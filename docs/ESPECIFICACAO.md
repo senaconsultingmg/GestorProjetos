@@ -162,8 +162,8 @@ Cada módulo abaixo corresponde a uma aba do protótipo. As regras são as valid
 
 ### 4.6a Equipe (staff)
 
-- **Vagas no cadastro:** em Parametrização, a coordenação informa quantas pessoas podem ser contratadas para a equipe do projeto. O sistema não deixa cadastrar mais pessoas ativas do que as vagas, nem reduzir as vagas abaixo do número de ativos.
-- **Gestão da equipe:** aba Equipe (staff). Cada pessoa tem nome, cargo, vínculo (CLT, PJ, bolsista, estagiário, outro), admissão, desligamento, salário mensal previsto e a lista de benefícios mensais previstos (vale-refeição, transporte, plano de saúde etc.). Desligar libera a vaga a partir da data; a pessoa continua aparecendo nos meses em que esteve ativa.
+- **Cargos e vagas no cadastro:** em Parametrização, a coordenação descreve cada cargo ou função que poderá ser contratado: quantidade de pessoas, regime (CLT, PJ, bolsista, estagiário, outro), salário mensal previsto, benefícios mensais previstos e observações (formação, jornada, atribuições). A soma das quantidades é o total de pessoas da equipe. O sistema não deixa cadastrar mais pessoas ativas do que as vagas de cada cargo, nem reduzir a quantidade abaixo do número de ativos, nem remover um cargo que tenha pessoas.
+- **Gestão da equipe:** aba Equipe (staff). Cada pessoa é ligada a um cargo/vaga; ao escolher o cargo, regime, salário e benefícios vêm preenchidos com o previsto e podem ser ajustados ao contrato real. Também tem nome, admissão e desligamento. Desligar libera a vaga a partir da data; a pessoa continua aparecendo nos meses em que esteve ativa.
 - **Prestação mensal por pessoa:** para cada mês e cada pessoa ativa, demonstra-se o pagamento do salário e de **cada benefício**: valor pago, data do pagamento e comprovante anexado (holerite, comprovante de pagamento, guias). Um item só conta como comprovado quando tem valor, data e ao menos um arquivo. Se o valor pago difere do previsto, a observação é obrigatória. Data de pagamento futura não é aceita.
 - **Envio do mês:** só é possível quando todas as pessoas ativas do mês estão completas. O analista (`staff_analisa`) aprova com parecer ou devolve com o que deve ser corrigido; o mês devolvido volta a ser editável. Mês travado ou em análise não aceita alteração.
 - **Anexos:** seguem o mesmo fluxo (escolher, conferir a categoria, clicar em Enviar), o mesmo nome padrão e as mesmas regras de armazenamento da seção 4.8.
@@ -210,7 +210,9 @@ Tabelas relacionais no PostgreSQL, com chave primária `id` (uuid), `criado_em`,
 | Projeto | `projetos` | nome, parceiro, instrumento, nº do processo, início, fim, etapa, ativo, valores totais | — |
 | Projeto | `projeto_historico` | tipo, de, para, justificativa | projetos |
 | Projeto | `projeto_codigos`, `projeto_documentos` | rótulo, valor; arquivo | projetos; `arquivos` |
-| Equipe | `equipe` | nome, cargo, vínculo, admissão, desligamento, salário previsto | projetos |
+| Equipe | `equipe_vagas` | cargo, quantidade, regime, salário previsto, observações | projetos |
+| Equipe | `equipe_vaga_beneficios` | nome, valor mensal previsto | equipe_vagas |
+| Equipe | `equipe` | nome, vaga_id, regime, admissão, desligamento, salário | equipe_vagas |
 | Equipe | `equipe_beneficios` | nome, valor mensal previsto | equipe |
 | Equipe | `equipe_prestacao` | mês, item (salário ou benefício), valor pago, data do pagamento, observação | equipe; `arquivos` (comprovantes) |
 | Equipe | `equipe_mes` | mês, situação (em preparação, em análise, aprovada, devolvida), parecer | projetos |

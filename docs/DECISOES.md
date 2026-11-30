@@ -19,7 +19,7 @@ Registro de por que o sistema é como é. Complementa `ESPECIFICACAO.md`.
 - **Anexar:** escolher arquivo → conferir categoria → clicar em Enviar. Arquivo escolhido e não enviado impede salvar.
 - **Atendidos:** categoria aluno/atendido, foto, documentos em área restrita, matrícula em várias ações; ação genérica com texto rico e anexos.
 - **Acesso:** funções (catálogo) → perfis → usuários, com escopo por projeto; relatório emitido por quem tem a função `rel_emite`.
-- **Equipe (staff):** vagas autorizadas no cadastro; prestação mensal por pessoa com salário e cada benefício (valor, data, comprovante); mês só é enviado com todos completos; analista aprova ou devolve.
+- **Equipe (staff):** cargos e vagas descritos no cadastro (quantidade, regime, salário, benefícios, observações); prestação mensal por pessoa com salário e cada benefício (valor, data, comprovante); mês só é enviado com todos completos; analista aprova ou devolve.
 - **Armazenamento:** vários destinos (Storage, Drive, bucket), um principal e cópias, só ativados após teste de conexão; modelo de pastas com {processo},{ano},{mes},{ano-mes},{verba},{item},{acao}.
 - **Layout:** barra lateral escura, topo com busca, trilha de navegação, etapas em círculos, painel de resumo (inspirado no Portal Tripolo).
 

@@ -267,6 +267,7 @@ document.addEventListener('change',e=>{if(e.target.type==='file'&&e.target.files
  if(t.dataset&&t.dataset.a==='mes'){S.mes=t.value;render();return}
  if(t.dataset&&t.dataset.a==='presc'){setTimeout(evBtn,0);const i=M.pres.indexOf(t.dataset.id);if(t.checked&&i<0)M.pres.push(t.dataset.id);if(!t.checked&&i>=0)M.pres.splice(i,1);const on=t.checked;['n_','o_'].forEach(p=>{const el=$('#'+p+t.dataset.id);if(el)el.disabled=!on});return}
  if(t.id==='sfi'){stAnexa(t);return}
+ if(t.id==='sg'){stVagaPre();return}
  if(t.id==='fi'){const tp=$('#ft').value;[...t.files].forEach(f=>M.arq.push({n:FN(f),t:tp}));t.value='';fileList();return}
  if(t.id==='ef'){M.fotos=(D.cal.find(x=>x.id===M.id).fotos||0)+t.files.length;$('#efl').textContent=M.fotos+' foto(s) anexada(s)';evBtn();return}
  if(t.id==='edc'){[...t.files].forEach(x=>M.docNames.push(FN(x)));M.docs=M.docNames.length;$('#edl').textContent=M.docNames.join(', ');evBtn();return}

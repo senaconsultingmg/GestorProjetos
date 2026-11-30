@@ -53,7 +53,7 @@ const SENHA='1234';
 const nomes=['Davi Souza','Miguel Santos','Arthur Oliveira','Heitor Lima','Gabriel Pereira','Samuel Costa','Lucas Ribeiro','Matheus Almeida','Pedro Carvalho','Enzo Gomes','Rafael Martins','Bernardo Rocha','Nicolas Barbosa','Guilherme Araújo','Felipe Nunes','João Vitor Dias','Caio Teixeira','Bruno Moreira','Thiago Cardoso','Vinícius Freitas','Kauã Ramos','Ryan Mendes','Théo Cavalcanti','Isaac Monteiro','Ana Clara Lopes','Maria Eduarda Pinto','Larissa Campos','Beatriz Farias'];
 const ruas=['Rua das Palmeiras','Rua Sete de Setembro','Av. Esperança','Rua do Campo','Travessa da Paz'];
 const CRIT0=()=>[{id:'acoes',nome:'Cumprimento das ações e metas',peso:30},{id:'orc',nome:'Execução do orçamento',peso:20},{id:'prest',nome:'Qualidade das prestações de contas',peso:20},{id:'alunos',nome:'Assiduidade e participação dos alunos',peso:20},{id:'prov',nome:'Qualidade dos prestadores',peso:10}];
-function mkVazio(nome){return{ativo:true,enc:null,bens:[],criterios:CRIT0(),id:'P'+Date.now()%100000,nome,etapa:'elab',pat:'',instr:'',codigos:[],tipo:'',respElab:'',docs:[],contas:[],cc:[],acoes:[],verbas:[],lanc:[],prest:{},cal:[],alunos:[],turmas:[],acomp:[],prov:[],div:[],nc:[],aud:[],minCot:500,rem:[],staffMax:0,equipe:[],staffPC:{},staffMes:{},ini:'',fim:'',exIni:'',exFim:'',ver:1,vers:[{v:1,q:HOJE,quem:'Sistema',desc:'Versão inicial do projeto'}],log:[],trava:{},receitas:[],rcb:[],objetivo:'',
+function mkVazio(nome){return{ativo:true,enc:null,bens:[],criterios:CRIT0(),id:'P'+Date.now()%100000,nome,etapa:'elab',pat:'',instr:'',codigos:[],tipo:'',respElab:'',docs:[],contas:[],cc:[],acoes:[],verbas:[],lanc:[],prest:{},cal:[],alunos:[],turmas:[],acomp:[],prov:[],div:[],nc:[],aud:[],minCot:500,rem:[],staffVagas:[],equipe:[],staffPC:{},staffMes:{},ini:'',fim:'',exIni:'',exFim:'',ver:1,vers:[{v:1,q:HOJE,quem:'Sistema',desc:'Versão inicial do projeto'}],log:[],trava:{},receitas:[],rcb:[],objetivo:'',
  vis:visPadrao([]),dadosAcesso:['coord','gestor'],logAcesso:[]}}
 function visPadrao(verbas){const v={};['coord','gestor','assist','analista','auditor','prof','psi','ped','fin','dir','adm'].forEach(r=>{const all=['coord','gestor','analista','auditor','fin','dir','adm'].includes(r),ver=all||r==='assist';v[r]={total:all,v:Object.fromEntries(verbas.map(x=>[x.id,ver])),};});return v}
 function mkProjeto1(){
@@ -164,11 +164,15 @@ function mkProjeto1(){
  {id:'PT3',desc:'Projetor multimídia',local:'Removido — devolvido ao parceiro',status:'Removido',num:'PAT-004498',lanc:'',dataAq:'2026-09-12',fotos:[{fase:'Aquisição',n:'projetor.jpg'},{fase:'Remoção',n:'projetor_devolucao.jpg'}],docs:[{t:'NF',n:'nf_projetor.pdf'}],rem:{data:'2026-11-08',destino:'Instituto Bola Cidadã (sede)',motivo:'Defeito de fábrica; trocado pelo parceiro.'},hist:[{q:'2026-09-12',quem:'Carlos Dias (assistente)',campo:'Cadastro',ant:'—',dep:'Bem cadastrado'},{q:'2026-11-08',quem:'Marcos Lima (gestor)',campo:'Status',ant:'Em uso',dep:'Removido → Instituto Bola Cidadã (sede), 08/11/2026'}]}];
 
 
- P.staffMax=4;
+ P.staffVagas=[
+  {id:'V1',cargo:'Coordenador(a) pedagógico(a)',qtd:1,vinc:'CLT',sal:4200,ben:[{nome:'Vale-refeição',valor:660},{nome:'Vale-transporte',valor:220},{nome:'Plano de saúde',valor:310}],obs:'Graduação em Pedagogia; responsável pelo planejamento das aulas.'},
+  {id:'V2',cargo:'Assistente administrativo',qtd:1,vinc:'CLT',sal:2500,ben:[{nome:'Vale-refeição',valor:660},{nome:'Vale-transporte',valor:220}],obs:''},
+  {id:'V3',cargo:'Auxiliar de serviços gerais',qtd:1,vinc:'CLT',sal:1800,ben:[{nome:'Vale-transporte',valor:180}],obs:'Jornada de 30 horas semanais.'},
+  {id:'V4',cargo:'Monitor(a) esportivo(a)',qtd:1,vinc:'PJ',sal:2000,ben:[],obs:'Contratação por prestação de serviço; sem benefícios.'}];
  P.equipe=[
-  {id:'E1',nome:'Juliana Prado',cargo:'Coordenadora pedagógica',vinc:'CLT',adm:'2026-09-10',deslig:'',sal:4200,ben:[{id:'E1_b0',nome:'Vale-refeição',valor:660},{id:'E1_b1',nome:'Vale-transporte',valor:220},{id:'E1_b2',nome:'Plano de saúde',valor:310}]},
-  {id:'E2',nome:'Roberto Alves',cargo:'Assistente administrativo',vinc:'CLT',adm:'2026-09-10',deslig:'',sal:2500,ben:[{id:'E2_b0',nome:'Vale-refeição',valor:660},{id:'E2_b1',nome:'Vale-transporte',valor:220}]},
-  {id:'E3',nome:'Fernanda Lima',cargo:'Auxiliar de serviços gerais',vinc:'CLT',adm:'2026-10-01',deslig:'',sal:1800,ben:[{id:'E3_b0',nome:'Vale-transporte',valor:180}]}];
+  {id:'E1',vaga:'V1',nome:'Juliana Prado',cargo:'Coordenadora pedagógica',vinc:'CLT',adm:'2026-09-10',deslig:'',sal:4200,ben:[{id:'E1_b0',nome:'Vale-refeição',valor:660},{id:'E1_b1',nome:'Vale-transporte',valor:220},{id:'E1_b2',nome:'Plano de saúde',valor:310}]},
+  {id:'E2',vaga:'V2',nome:'Roberto Alves',cargo:'Assistente administrativo',vinc:'CLT',adm:'2026-09-10',deslig:'',sal:2500,ben:[{id:'E2_b0',nome:'Vale-refeição',valor:660},{id:'E2_b1',nome:'Vale-transporte',valor:220}]},
+  {id:'E3',vaga:'V3',nome:'Fernanda Lima',cargo:'Auxiliar de serviços gerais',vinc:'CLT',adm:'2026-10-01',deslig:'',sal:1800,ben:[{id:'E3_b0',nome:'Vale-transporte',valor:180}]}];
  const spk=(p,m,dia,full)=>{const pago={},arq=[];[{k:'sal',prev:p.sal,nm:'holerite'}].concat(p.ben.map((b,i)=>({k:b.id,prev:b.valor,nm:'beneficio'+(i+1)}))).forEach((i,ix)=>{if(!full&&ix>1)return;pago[i.k]={v:i.prev,d:m+'-'+dia};arq.push({n:'0045'+'12_'+dia+m.slice(5)+m.slice(0,4)+'0900_'+i.nm+'_'+p.nome.split(' ')[0].toLowerCase()+'.pdf',t:i.k})});return{pago,arq,obs:''}};
  P.staffPC={};
  P.equipe.forEach(p=>{['2026-09','2026-10'].forEach(m=>{if(p.adm.slice(0,7)<=m)P.staffPC[m+'|'+p.id]=spk(p,m,'05',true)});});
