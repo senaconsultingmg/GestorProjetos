@@ -93,6 +93,7 @@ O acesso é definido por **funções**. O administrador cria um perfil (cargo), 
 | Lançamentos e prestação | `rel_emite` | Emitir o relatório de execução das ações |
 | Equipe (staff) | `staff_gerir` | Cadastrar, editar e desligar pessoas da equipe |
 | Equipe (staff) | `staff_prest` | Comprovar salário e benefícios por pessoa e enviar a prestação mensal da equipe |
+| Equipe (staff) | `staff_dados` | Ver os documentos pessoais protegidos da equipe (com senha e registro) |
 | Equipe (staff) | `staff_analisa` | Analisar, aprovar ou devolver a prestação mensal da equipe |
 | Calendário e atendidos | `agenda` | Criar e remarcar aulas e eventos; presença e notas |
 | Calendário e atendidos | `aluno_gerir` | Atendidos, turmas, inscrições, saídas e transferências |
@@ -162,16 +163,16 @@ Cada módulo abaixo corresponde a uma aba do protótipo. As regras são as valid
 
 ### 4.6a Equipe (staff) ligada ao orçamento
 
-O staff são os recursos diretos do projeto. A equipe nasce no orçamento e a prestação de contas dela alimenta o orçamento.
+O staff são os recursos diretos do projeto. A equipe nasce no orçamento, é cadastrada na aba Equipe e a prestação de contas dela alimenta o orçamento.
 
-- **Cargo = item de mão de obra do orçamento.** Ao criar um item, marca-se "Item de mão de obra" e informa-se: cargo/função, número de vagas, regime (CLT, PJ, bolsista, estagiário, autônomo/RPA, outro), salário, encargos (percentual sobre o salário, como "FGTS: 8%", ou valor fixo), benefícios, funções/atribuições, ações do plano de trabalho que o cargo realiza e observações. O valor mensal do item é calculado: vagas × (salário + encargos + benefícios). Cotações e lista de documentos não se aplicam a esse item.
-- **Pessoas:** na aba Equipe, cada pessoa ocupa uma vaga de um cargo. Salário, encargos, benefícios e ações vêm do cargo e podem ser ajustados ao contrato real. Tem admissão, desligamento (libera a vaga) e observações. Não é possível ocupar mais vagas que as do item, reduzir as vagas abaixo das ocupadas ou tirar a marca de mão de obra de um item com pessoas. CPF, endereço e dados bancários não ficam no cadastro.
-- **Profissionais das ações:** as ações marcadas para a pessoa a tornam profissional habilitado daquela ação; o Plano de trabalho mostra os profissionais da equipe de cada ação.
-- **Prestação mensal por pessoa:** situação no mês (trabalhando, férias, afastado por atestado, afastado pelo INSS, licença, outra) com período e documento (atestado, aviso de férias…); e, para o salário, **cada encargo** e **cada benefício**: valor pago, data e comprovante — ou "não houve pagamento" (ex.: afastado pelo INSS). Diferença em relação ao previsto ou item sem pagamento exige observação. Data futura não é aceita.
-- **Ligação com o orçamento:** ao salvar a prestação da pessoa, o sistema gera (ou atualiza) **um lançamento no item de mão de obra** daquele mês, com o valor efetivamente pago e todos os comprovantes, marcado como "Equipe". Ele segue os estados normais: rascunho → em análise (ao enviar a equipe do mês) → aprovado ou devolvido. Assim os salários, encargos e benefícios pagos aparecem no realizado do orçamento e na prestação de contas mensal. Lançamento manual em item de mão de obra não é permitido; o "+" e o clique no lançamento abrem a tela da pessoa.
-- **Envio e análise:** a equipe do mês só é enviada quando todas as pessoas ativas estão completas. O analista (`staff_analisa`) aprova ou devolve **cada pessoa** com parecer (ou aprova todas de uma vez). A pessoa devolvida volta a ser editável e, ao ser corrigida, é reenviada. Mês travado não aceita alteração.
-- **Indicadores da tela:** vagas ocupadas, afastados no mês, previsto no orçamento e comprovado no mês.
-- Todas as ações vão para o histórico do projeto; salários só aparecem para quem tem `ver_valores`.
+- **Rubrica:** todo item do orçamento pode ter uma rubrica (texto com sugestões das já usadas), para relatórios por rubrica. Em itens de mão de obra ela é obrigatória.
+- **Item de mão de obra (criado pelo coordenador no Orçamento):** cargo/função, quantidade, tipo de contrato (CLT, diarista, PJ, autônomo/RPA, bolsista, estagiário, outro), carga horária diária, semanal e mensal, funções, ações do plano que o cargo realiza e observações. Tem uma lista de componentes: **salário** (sempre presente e sempre prestado), **encargos** (valor fixo ou % do salário), **benefícios** (valor) e **documentos** sem valor (ex.: folha de ponto, relatório de atividades). Para cada componente o coordenador marca se **presta contas mensalmente**, qual **documento** deve ser anexado e se ele é **obrigatório**. O valor mensal do item é calculado: quantidade × (salário + encargos + benefícios). Cotações não se aplicam.
+- **Pessoas (aba Equipe):** cada item de mão de obra aparece como cargo; cadastra-se a pessoa na vaga (nome, admissão, desligamento, ações que pode realizar, observações). Não é possível ocupar mais vagas que a quantidade do item, reduzir a quantidade abaixo das ocupadas ou tirar a marca de mão de obra de um item com pessoas.
+- **Documentos pessoais protegidos:** identidade/CPF, comprovante de endereço, escolaridade, contrato/CTPS, certificados e outros. Ficam em área protegida, como os dados dos atendidos: só quem tem a função `staff_dados` consulta, com senha, e cada consulta e cada arquivo aberto vão para o registro de acessos. A função aparece na tela de gestão de acessos (Perfis e funções).
+- **Prestação mensal (aba Equipe):** escolhe-se o mês; a tela traz os cargos e, em cada um, as pessoas ativas no mês. Para cada pessoa: (1) situação no mês (trabalhando, férias, afastado por atestado, afastado pelo INSS, licença, outra), com período e documento quando não está trabalhando; (2) data do pagamento; (3) valor pago de cada componente programado para prestação (ou "não houve", com explicação); (4) anexos conforme programado no item, com indicação dos obrigatórios que faltam; (5) ao fim, **salário líquido**, **total de outros ganhos** e **total de encargos e despesas**.
+- **Ligação com o orçamento:** ao salvar, o sistema gera (ou atualiza) um lançamento no item de mão de obra do mês com o **salário líquido** da pessoa e todos os anexos, marcado "Equipe". Outros ganhos e encargos/despesas ficam registrados no lançamento para relatório. Estados: rascunho → em análise (ao enviar a equipe do mês) → aprovado ou devolvido. Lançamento manual em item de mão de obra não é permitido; o "+" e o clique no lançamento abrem a tela da pessoa.
+- **Envio e análise:** a equipe do mês só é enviada quando todas as pessoas ativas estão completas. O analista (`staff_analisa`) aprova ou devolve cada pessoa com parecer, ou aprova todas. A devolvida volta para correção e é reenviada ao salvar completa.
+- **Atenção:** como o realizado leva só o salário líquido e o orçado inclui encargos e benefícios, o saldo do item fica maior que o real. Decisão pendente: levar também outros ganhos e encargos/despesas ao orçamento.
 
 ### 4.7 Auditoria, patrimônio e encerramento
 
@@ -213,12 +214,15 @@ Tabelas relacionais no PostgreSQL, com chave primária `id` (uuid), `criado_em`,
 | Projeto | `projetos` | nome, parceiro, instrumento, nº do processo, início, fim, etapa, ativo, valores totais | — |
 | Projeto | `projeto_historico` | tipo, de, para, justificativa | projetos |
 | Projeto | `projeto_codigos`, `projeto_documentos` | rótulo, valor; arquivo | projetos; `arquivos` |
-| Orçamento | `itens_mao_obra` | item_id, cargo, vagas, regime, salário, funções, observações | itens (1:1) |
-| Orçamento | `itens_mao_obra_encargos`, `itens_mao_obra_beneficios` | nome, valor, é percentual | itens_mao_obra |
-| Equipe | `equipe` | nome, item_id (cargo), admissão, desligamento, salário, observações | itens |
-| Equipe | `equipe_encargos`, `equipe_beneficios`, `equipe_acoes` | nome, valor, é percentual; ação | equipe; acoes |
-| Equipe | `equipe_prestacao` | pessoa, mês, situação, período, motivo, observação, lancamento_id | equipe; lancamentos |
-| Equipe | `equipe_prestacao_itens` | prestação, item (salário/encargo/benefício), valor pago, data, sem pagamento | equipe_prestacao; `arquivos` |
+| Orçamento | `itens` (campo `rubrica`) | rubrica em todos os itens | — |
+| Orçamento | `itens_mao_obra` | item_id, cargo, quantidade, tipo de contrato, carga horária diária/semanal/mensal, funções, observações | itens (1:1) |
+| Orçamento | `itens_mao_obra_componentes` | tipo (salário, encargo, benefício, documento), nome, valor, é percentual, presta contas, documento exigido, obrigatório | itens_mao_obra |
+| Orçamento | `itens_mao_obra_acoes` | ação | itens_mao_obra; acoes |
+| Equipe | `equipe` | nome, item_id (cargo), admissão, desligamento, observações | itens |
+| Equipe | `equipe_acoes` | ação | equipe; acoes |
+| Equipe | `equipe_documentos` (protegidos) | tipo, arquivo, incluído por/em | equipe; `arquivos`; log de acesso |
+| Equipe | `equipe_prestacao` | pessoa, mês, situação, período, motivo, data do pagamento, salário líquido, outros ganhos, encargos e despesas, observação, lancamento_id | equipe; lancamentos |
+| Equipe | `equipe_prestacao_itens` | prestação, componente, valor pago, sem pagamento; anexos por componente | equipe_prestacao; `arquivos` |
 | Projeto | `contas` | banco, agência, conta, observações, ativa | projetos |
 | Projeto | `centros_custo` | codigo, descricao, ativo | projetos |
 | Plano | `acoes` | codigo, nome, tipo | projetos |

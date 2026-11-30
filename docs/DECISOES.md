@@ -19,7 +19,7 @@ Registro de por que o sistema é como é. Complementa `ESPECIFICACAO.md`.
 - **Anexar:** escolher arquivo → conferir categoria → clicar em Enviar. Arquivo escolhido e não enviado impede salvar.
 - **Atendidos:** categoria aluno/atendido, foto, documentos em área restrita, matrícula em várias ações; ação genérica com texto rico e anexos.
 - **Acesso:** funções (catálogo) → perfis → usuários, com escopo por projeto; relatório emitido por quem tem a função `rel_emite`.
-- **Equipe (staff):** o cargo é um item de mão de obra do orçamento (vagas, regime, salário, encargos, benefícios, funções, ações); a prestação mensal por pessoa (situação + salário + cada encargo e benefício, com comprovantes) gera um lançamento no próprio item, que segue o fluxo de análise e aparece no realizado. Reformulado a pedido do dono do produto (a versão anterior separava equipe e orçamento).
+- **Equipe (staff):** o cargo é um item de mão de obra do orçamento, com rubrica, tipo de contrato, carga horária e componentes (salário, encargos, benefícios, documentos) que dizem o que é prestado mensalmente e qual documento é exigido (obrigatório ou não). Pessoas têm documentos pessoais protegidos (função `staff_dados`, senha, registro). A prestação mensal é feita na aba Equipe por mês → cargo → pessoa e termina com salário líquido, outros ganhos e encargos/despesas; **o salário líquido vai ao orçamento** como lançamento do item.
 - **Armazenamento:** vários destinos (Storage, Drive, bucket), um principal e cópias, só ativados após teste de conexão; modelo de pastas com {processo},{ano},{mes},{ano-mes},{verba},{item},{acao}.
 - **Layout:** barra lateral escura, topo com busca, trilha de navegação, etapas em círculos, painel de resumo (inspirado no Portal Tripolo).
 
@@ -34,5 +34,5 @@ Registro de por que o sistema é como é. Complementa `ESPECIFICACAO.md`.
 - Integração RM/Fluig (ver seção 10 da especificação).
 
 ## Em aberto
-Equipe (staff): confirmar (a) se o lançamento deve ser um por pessoa/mês (atual) ou um por item/mês; (b) se há provisões a prestar (13º, férias, rescisão); (c) se o parceiro exige CPF e dados bancários.
+Equipe (staff): confirmar (a) se outros ganhos e encargos/despesas também devem ir ao realizado do orçamento (hoje só o líquido vai, e o saldo do item fica maior que o real); (b) lançamento por pessoa/mês (atual) ou por cargo/mês; (c) provisões (13º, férias, rescisão).
 Itens 5, 6, 7, 8, 10 e 11 da seção 9 da especificação. Além disso: como o Portal Processos modela empresas, grupos, setores e papéis (precisa ver o esquema do banco do portal para fechar a integração).
