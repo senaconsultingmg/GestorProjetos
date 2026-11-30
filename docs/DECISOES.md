@@ -3,6 +3,7 @@
 Registro de por que o sistema é como é. Complementa `ESPECIFICACAO.md`.
 
 ## Decisões de arquitetura
+- (30/11) Módulo = app React + TypeScript estrito separado do portal (o portal é JS puro em `app_code`); mesmo projeto Supabase `sipoc-processos`, esquema `projetos`; portal lido só por visões; homologação a decidir; ordem: base → dinheiro → execução física → fechamento. Detalhes em `IMPLEMENTACAO.md`.
 - Supabase (banco, login, funções de servidor); módulo dentro do Portal Processos com o mesmo login.
 - Repositório `senaconsultingmg/GestorProjetos`; migrações SQL versionadas; homologação em ramificação (branch) do Supabase.
 - Cadastros compartilhados com o portal: ver seção "Integração com o Portal Processos" da especificação.

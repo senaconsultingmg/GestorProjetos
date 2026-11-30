@@ -1,18 +1,19 @@
 # GestorProjetos — contexto para quem continuar o trabalho
 
-Módulo **Projetos e Obras** do Portal Processos (Sena Consulting). Estado em 30/11/2026: **especificação e protótipo em validação com o dono do produto; código do sistema real ainda não iniciado.** O próximo passo previsto é a fase de **Preparação** (seção 7 da especificação), que depende do esquema do banco do portal (pendência 12).
+Módulo **Projetos e Obras** do Portal Processos (Sena Consulting). Estado em 30/11/2026: **especificação e protótipo em validação com o dono do produto; código do sistema real ainda não iniciado.** O próximo passo é a fase **P0 — Preparação** de `docs/IMPLEMENTACAO.md`; as pendências para começar estão na seção 10 dele.
 
 ## Leia nesta ordem antes de qualquer mudança
 
 1. `docs/ESPECIFICACAO.md` — especificação completa. **É a fonte da verdade**: onde divergir do protótipo, vale ela.
 2. `docs/DECISOES.md` — decisões tomadas, regras que surgiram da prática, preferências do dono do produto e o que está em aberto.
-3. `docs/HISTORICO.md` — linha do tempo dos pedidos: explica por que cada regra existe e o que já foi recusado.
-4. `prototipo/projetos-e-obras.html` — protótipo navegável (abra no navegador; troque o perfil em "Ver como"). Mostra o comportamento esperado de cada tela.
+3. `docs/IMPLEMENTACAO.md` — **como** construir: pilha, proteções obrigatórias, integração com o portal, estrutura, padrão visual, fases com tarefas e critérios de aceite. Para executar uma tarefa, siga a seção 9 dele.
+4. `docs/HISTORICO.md` — linha do tempo dos pedidos: explica por que cada regra existe e o que já foi recusado.
+5. `prototipo/projetos-e-obras.html` — protótipo navegável (abra no navegador; troque o perfil em "Ver como"). Mostra o comportamento esperado de cada tela.
 
 ## Estrutura
 
 ```
-docs/                     especificação, decisões, histórico
+docs/                     especificação, plano de implementação, decisões, histórico
 prototipo/
   projetos-e-obras.html   gerado por construir.sh — não edite à mão
   fonte/                  código do protótipo, concatenado nesta ordem:

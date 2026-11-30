@@ -40,7 +40,7 @@ flowchart LR
 
 Cada arquivo guarda o destino onde foi salvo; trocar o principal não move os antigos.
 
-Decisões: **Supabase** hospeda banco, login e funções de servidor; o módulo entra no portal com o mesmo login; há **uma única organização** (ver 2.1: se o portal tiver várias empresas, o projeto passa a ter `empresa_id`). O código vai para um repositório Git, com migrações SQL versionadas e um ambiente de homologação separado da produção.
+Decisões: **Supabase** (projeto do portal, esquema `projetos`) hospeda banco, login e funções de servidor; o módulo é um app React separado com o mesmo login do portal; há **uma única organização** (ver 2.1: se o portal tiver várias empresas, o projeto passa a ter `empresa_id`). O código vai para um repositório Git, com migrações SQL versionadas e um ambiente de homologação separado da produção.
 
 - **Front-end:** React com TypeScript e Tailwind CSS. A regra de negócio crítica (saldos, travas, permissões) não fica só na tela: o banco e as funções também a aplicam.
 - **Banco:** PostgreSQL com tabelas relacionais e chaves estrangeiras. JSON só para campos realmente livres, como o texto da prestação.
@@ -49,15 +49,14 @@ Decisões: **Supabase** hospeda banco, login e funções de servidor; o módulo 
 
 ### 2.1 Integração com o Portal Processos (cadastros compartilhados)
 
-O módulo **não recria** empresas, usuários, grupos, setores nem papéis: usa os do portal, para haver um só cadastro e um só login.
+Situação do portal (verificada em 30/11/2026 no projeto Supabase `sipoc-processos`): frontend em JavaScript puro guardado na tabela `public.app_code` e servido pela Vercel; dados em documentos JSON (`id`, `data jsonb`). Usuários em `public.usuarios` (`auth_id`, papel Administrador/Diretor, lotações com unidade, departamento, subsetor e cargo); unidades e departamentos em `public.cadastros` (id `unidades`); cargos em `cadastros` (id `funcoes`). Não há tabela de empresas nem de grupos.
 
-- **Esquemas separados no mesmo banco:** `portal` (cadastros compartilhados, mantidos pelo portal) e `projetos` (tabelas do módulo, com chave estrangeira para o `portal`). O módulo lê o `portal` por visões (views) e nunca altera esses cadastros.
-- **Empresa:** todo projeto tem `empresa_id`; as regras de acesso por linha (RLS) filtram por empresa e por projeto. Isso substitui a decisão anterior de "uma só organização" caso o portal tenha várias empresas.
-- **Usuário:** vem do login do portal (`auth.users` + cadastro do portal). O módulo guarda só o que é dele: o vínculo usuário × projeto e o perfil dentro do módulo.
-- **Papéis, grupos e setores do portal → perfis do módulo:** o catálogo de funções (`funcoes`) e os perfis (`perfis`) continuam do módulo, porque são específicos de projetos. Uma tabela de equivalência liga cada **papel ou grupo do portal** a um perfil do módulo (ex.: papel "Financeiro" → perfil "Assistente de prestação de contas"). O usuário herda o perfil pelo papel; exceções individuais ficam registradas no log de permissões.
-- **Setor:** usado para sugerir responsável e para filtrar listas (ex.: o setor responsável pelo patrimônio), sem criar outro cadastro.
-- **Administração:** a tela Acessos do módulo passa a mostrar usuários do portal e permitir só o que é do módulo (perfil, projetos, funções); criar usuário, grupo ou setor continua no portal.
-- **Pendência:** confirmar com o esquema real do portal os nomes das tabelas e se existem papéis/grupos hierárquicos antes de escrever as migrações da fase 0.
+- O módulo é um **app React separado**, no mesmo projeto Supabase e com o mesmo login; o portal só ganha um link no menu.
+- Tabelas do módulo no **esquema `projetos`**, relacionais. O portal é lido **somente por visões** (`v_usuarios`, `v_lotacoes`, `v_unidades`, `v_departamentos`, `v_cargos_portal`), que isolam o módulo do formato JSON do portal.
+- **Empresa = unidade do portal**; todo projeto tem `unidade_id`, e a RLS filtra por unidade e por projeto. **Setor = departamento/subsetor** (sugerir responsáveis, filtrar listas).
+- Perfis e funções continuam do módulo (não há grupos no portal). O papel **Administrador** do portal vira administrador do módulo; os demais usuários recebem perfis no módulo, com escopo por projeto e histórico.
+- Criar usuários, unidades e departamentos continua no portal.
+- Detalhes técnicos em `IMPLEMENTACAO.md`, seção 4.
 
 ## 3. Perfis e permissões
 
@@ -339,7 +338,7 @@ Decididas: Supabase como hospedagem, módulo dentro do portal com o mesmo login,
 | 9 | Avisos por e-mail (devolução, prazo de prestação, mês travado)? | Exige serviço de e-mail e regras de envio | Decidido: avisos no sistema agora; e-mail na fase 4 |
 | 10 | O relatório também precisa sair em Word, além do PDF? | Muda o formato de geração | PDF primeiro; Word só se o parceiro exigir |
 | 11 | Quem será o responsável por validar cada fase nos testes? | Os portões dependem de alguém que aceite | Um usuário-chave por fase (financeiro na 2, coordenação na 3) |
-| 12 | Esquema do Portal Processos (empresas, usuários, grupos, setores, papéis) | Define as chaves estrangeiras e a RLS do módulo (seção 2.1) | Exportar a estrutura do banco do portal antes da Preparação |
+| 12 | Esquema do Portal Processos | Define as visões e a RLS do módulo | Verificado em 30/11 (seção 2.1); falta confirmar empresa = unidade e setor = departamento (IMPLEMENTACAO I5) |
 | 13 | Equipe: só o salário líquido vai ao realizado do orçamento? | Hoje o saldo do item de mão de obra fica maior que o real (encargos e benefícios não entram) | Levar também outros ganhos e encargos/despesas, como lançamentos separados do mesmo item |
 | 14 | Equipe: lançamento por pessoa/mês ou por cargo/mês? | Muda o que o parceiro vê na prestação | Manter por pessoa (permite devolver uma só) e agrupar no relatório |
 | 15 | Equipe: provisões (13º, férias, rescisão) e dados de CPF/bancários exigidos pelo parceiro? | Itens fixos a comprovar e dados sensíveis | Confirmar com o parceiro; dados sensíveis só na área protegida |
