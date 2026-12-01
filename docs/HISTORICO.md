@@ -24,6 +24,7 @@ Linha do tempo de como o protótipo e a especificação chegaram ao estado atual
 | 16 | Item de mão de obra com contrato, carga horária, encargos/benefícios com documento exigido e obrigatoriedade, rubrica; documentos pessoais protegidos; prestação com líquido, outros ganhos e encargos | Estado atual (seção 4.6a). **O salário líquido vai ao orçamento.** Função `staff_dados` |
 | 18 | Preparar a geração do React (Opus especifica, Sonnet executa) | Análise do portal real (JS puro em `app_code`, dados em JSON); decisões: app React separado, mesmo Supabase em esquema `projetos`, homologação a decidir, base primeiro. `IMPLEMENTACAO.md` com fases e critérios |
 | 17 | Revisar o material de continuidade | Testes portáveis (`prototipo/testar.sh`), `HISTORICO.md`, especificação e `CLAUDE.md` revisados |
+| 19 | Criar a página de login do protótipo para simular os acessos | Tela de entrada (`h_login.js`): e-mail + senha, contas de demonstração, senha provisória com troca no primeiro acesso, bloqueio após 5 erros, Sair, registro no histórico; "Ver como" só para administrador; teste `login_t.py` |
 
 ## Lições sobre como o dono do produto trabalha
 

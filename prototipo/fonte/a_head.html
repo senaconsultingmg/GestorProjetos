@@ -116,6 +116,14 @@ header.top{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);
 #gsr button{display:block;width:100%;text-align:left;font:inherit;border:0;background:none;padding:9px 14px;cursor:pointer;border-bottom:1px solid var(--line)}
 #gsr button:hover{background:var(--accent-soft)}#gsr small{color:var(--muted);display:block}
 .usr{display:flex;gap:10px;align-items:center}
+#unm{display:block;font-size:13px;font-weight:600;line-height:1.2}
+#login{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto}#login:empty{display:none}body.deslog .shell{display:none}
+.lgw{display:grid;grid-template-columns:minmax(300px,5fr) minmax(340px,6fr);min-height:100%}
+.lgl{background:#0c2340;color:#fff;padding:48px 44px;display:flex;flex-direction:column;justify-content:center;gap:10px}.lgl h1{font-size:28px;line-height:1.25;margin:18px 0 0;letter-spacing:-.01em}.lgl p{color:#c4d3e6;margin:0;max-width:420px}
+.lgl .brand{display:flex;gap:10px;align-items:center}.lgl .lg{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#fff;color:#0c2340;font-weight:800}.lgl small{display:block;color:#9fb4cf}
+.lgr{display:flex;align-items:center;justify-content:center;padding:28px 18px}.lgc{width:100%;max-width:440px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 3px #10223a12;padding:24px}
+.lgd{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.lgd .tw{max-height:230px;overflow:auto}
+@media(max-width:800px){.lgw{grid-template-columns:1fr}.lgl{padding:24px}.lgl h1{font-size:21px}}
 .usr .av{width:38px;height:38px;border-radius:50%;background:#b9791a;color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
 .usr label{display:block;font-size:11px;color:var(--muted);line-height:1}
 .usr select{border:1px solid var(--line);background:#fff;color:var(--ink);padding:5px 8px;max-width:270px;font-size:13px}
@@ -150,11 +158,12 @@ header.top{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);
   <button class="hb" data-a="nav-tog" aria-label="Menu">☰</button>
   <div class="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gs" type="search" autocomplete="off" placeholder="Buscar projetos, telas, pessoas…" aria-label="Buscar"><div id="gsr"></div></div>
   <span class="sp"></span>
-  <div class="usr"><span class="av" id="uav"></span><div><label for="role">Ver como</label><select id="role" aria-label="Perfil"></select></div></div>
+  <div class="usr"><span class="av" id="uav"></span><div><span id="unm"></span><div id="vc"><label for="role">Ver como</label><select id="role" aria-label="Perfil"></select></div></div><button class="btn sm" data-a="sair" id="sair">Sair</button></div>
 </header>
 <div class="pg"><main id="app"></main><aside id="rp" class="rp"></aside></div>
 </div>
 </div>
+<div id="login"></div>
 <div id="modal"></div>
 <div id="toast"></div>
 <script>

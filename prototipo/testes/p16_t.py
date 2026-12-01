@@ -1,13 +1,13 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _base import HTML, SHOTS
+from _base import HTML, SHOTS, entrar
 import struct,io,base64
 from playwright.sync_api import sync_playwright
 errs=[]
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1300,'height':900})
     pg.on('pageerror',lambda e:errs.append('PAGEERR '+str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
-    pg.goto(HTML); pg.click('text=Escola de Futebol Bairro Esperança >> nth=0')
+    pg.goto(HTML); entrar(pg); pg.click('text=Escola de Futebol Bairro Esperança >> nth=0')
     # imagem com EXIF
     r=pg.evaluate("""async()=>{const cv=document.createElement('canvas');cv.width=3200;cv.height=2000;const x=cv.getContext('2d');x.fillStyle='#c33';x.fillRect(0,0,3200,2000);
      const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.95));const u=new Uint8Array(await bl.arrayBuffer());

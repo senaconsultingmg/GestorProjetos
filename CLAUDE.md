@@ -23,6 +23,7 @@ prototipo/
     d_views.js              telas (abas do projeto, orçamento, administração)
     e_forms.js              formulários (lançamento, item do orçamento, atendidos…)
     g_staff.js              equipe (staff): item de mão de obra, pessoas, prestação mensal
+    h_login.js              login simulado: entrar, primeiro acesso, bloqueio, sair
     f_actions.js            eventos (cliques, mudanças, envio de arquivos)
     z_tail.html
   construir.sh            junta a fonte e confere a sintaxe

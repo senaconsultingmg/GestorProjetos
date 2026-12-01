@@ -1,6 +1,6 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _base import HTML, SHOTS
+from _base import HTML, SHOTS, entrar
 import base64,struct,zlib
 from playwright.sync_api import sync_playwright
 def png():
@@ -11,7 +11,7 @@ errs=[]
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1300,'height':900})
     pg.on('pageerror',lambda e:errs.append('PAGEERR '+str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
-    pg.goto(HTML); pg.click('text=Escola de Futebol Bairro Esperança >> nth=0')
+    pg.goto(HTML); entrar(pg); pg.click('text=Escola de Futebol Bairro Esperança >> nth=0')
     print([x.inner_text() for x in pg.locator('#role option').all()])
     pg.select_option('#role','assist'); pg.click('.tabs >> text=Plano de trabalho')
     pg.locator('.card',has_text='Torneio de integração').locator('button[data-a=pc-abrir]').first.click()

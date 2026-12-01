@@ -1,12 +1,12 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _base import HTML, SHOTS
+from _base import HTML, SHOTS, entrar
 from playwright.sync_api import sync_playwright
 errs=[]
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1300,'height':900})
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
-    pg.goto(HTML)
+    pg.goto(HTML); entrar(pg)
     pg.select_option('#role','coord'); print('coord ve Permissões:',pg.locator('button[data-a=acessos]').count())
     pg.select_option('#role','adm'); pg.click('button[data-a=acessos]'); pg.click('button[data-a=ax][data-id=perfis]')
     pg.click('button[data-a=perfil-novo]'); pg.click('button[data-a=perfil-salvar]'); print('e1',pg.inner_text('#le').replace('\n',' | '))

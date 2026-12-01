@@ -36,6 +36,7 @@ document.addEventListener('click',e=>{
  const a=t.dataset.a,id=t.dataset.id;
  if(a==='fechar-bg'){if(e.target===t)fechar();return}
  if(t.tagName==='SELECT'||(t.tagName==='INPUT'&&t.type!=='button'))return;
+ if(LOGIN_ACT[a]&&LOGIN_ACT[a](id,t)!=='pass')return;
  if(STAFF_ACT[a]&&STAFF_ACT[a](id,t)!=='pass')return;
  switch(a){
   case'acessos':S.view='acessos';S.ax='usuarios';render();break;
@@ -44,9 +45,9 @@ document.addEventListener('click',e=>{
   case'user-edit':userForm(id);break;
   case'user-salvar':{const n=$('#un').value.trim(),em=$('#ue').value.trim().toLowerCase(),pa=$('#up').value,td=$('#utd').checked,pj=[...document.querySelectorAll('.upj:checked')].map(x=>x.value),er=[];if(!n)er.push('Informe o nome.');if(!/^\S+@\S+\.\S+$/.test(em))er.push('Informe um e-mail válido.');if(USUARIOS.some(u=>u.email===em&&u.id!==id))er.push('Já existe um usuário com esse e-mail.');if(!pa)er.push('Escolha o perfil do usuário.');if(!td&&!pj.length)er.push('Escolha ao menos um projeto, ou marque todos.');if(id&&id===S.role&&!perfilDe(pa).funcs.includes('acessos_admin'))er.push('Você não pode tirar de si mesmo a administração de acessos.');if(er.length){$('#le').innerHTML=errs(er);break}
    const pr=td?'todos':pj;if(id){const u=USUARIOS.find(x=>x.id===id),ant=perfilDe(u.perfil).nome;Object.assign(u,{nome:n,email:em,perfil:pa,projetos:pr});ACLOG.push({q:HOJE,quem:who(),txt:'Usuário alterado: '+n+' ('+ant+' → '+perfilDe(pa).nome+')'});fechar();fillRole();render();break}
-   const sp=senhaProv();USUARIOS.push({id:'U'+(USUARIOS.length+1),nome:n,email:em,perfil:pa,projetos:pr,ativo:true});ACLOG.push({q:HOJE,quem:who(),txt:'Usuário criado: '+n+' com o perfil '+perfilDe(pa).nome});fechar();fillRole();render();senhaModal(n,sp);break}
+   const sp=senhaProv();USUARIOS.push({id:'U'+(USUARIOS.length+1),nome:n,email:em,perfil:pa,projetos:pr,ativo:true,senha:sp,trocar:true,falhas:0});ACLOG.push({q:HOJE,quem:who(),txt:'Usuário criado: '+n+' com o perfil '+perfilDe(pa).nome});fechar();fillRole();render();senhaModal(n,sp);break}
   case'user-tog':{const u=USUARIOS.find(x=>x.id===id);u.ativo=!u.ativo;ACLOG.push({q:HOJE,quem:who(),txt:(u.ativo?'Usuário reativado: ':'Usuário inativado: ')+u.nome});fillRole();render();break}
-  case'user-reset':{const u=USUARIOS.find(x=>x.id===id),sp=senhaProv();ACLOG.push({q:HOJE,quem:who(),txt:'Nova senha provisória gerada para '+u.nome});senhaModal(u.nome,sp);break}
+  case'user-reset':{const u=USUARIOS.find(x=>x.id===id),sp=senhaProv();u.senha=sp;u.trocar=true;u.falhas=0;ACLOG.push({q:HOJE,quem:who(),txt:'Nova senha provisória gerada para '+u.nome});senhaModal(u.nome,sp);break}
   case'perfil-novo':perfilForm();break;
   case'perfil-edit':perfilForm(id);break;
   case'perfil-grupo':{const bx=[...document.querySelectorAll('#pg'+id+' .pfn')],all=bx.every(x=>x.checked);bx.forEach(x=>x.checked=!all);break}
@@ -299,6 +300,7 @@ let pcSel=null;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
 fillRole();
 render();
+loginMostrar();
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.orcFull&&!$('#modal').innerHTML.trim()){S.orcFull=false;render()}});
 

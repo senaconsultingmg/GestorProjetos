@@ -1,12 +1,12 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _base import HTML, SHOTS
+from _base import HTML, SHOTS, entrar
 from playwright.sync_api import sync_playwright
 errs=[]
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1300,'height':900})
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
-    pg.goto(HTML); pg.select_option('#role','coord'); pg.click('text=Escola de Futebol Bairro Esperança >> nth=0')
+    pg.goto(HTML); entrar(pg); pg.select_option('#role','coord'); pg.click('text=Escola de Futebol Bairro Esperança >> nth=0')
     pg.click('.tabs >> text=Orçamento')
     pg.locator('table.gx tr',has_text='Aluguel').first.locator('button[data-a=item-edit]').click()
     print('checkbox:',pg.locator('#icm').count()); pg.check('#icm'); pg.click('button[data-a=item-salvar]'); pg.fill('#md','Exigir 3 orçamentos no aluguel'); pg.click('button[data-a=mud-ok]')

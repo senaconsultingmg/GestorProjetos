@@ -183,7 +183,8 @@ O staff são os recursos diretos do projeto. A equipe nasce no orçamento, é ca
 ### 4.7a Layout da interface
 
 - **Barra lateral escura** com ícones, fixa à esquerda: Projetos; dentro de um projeto, as telas agrupadas em Gestão, Execução e Controle (com contadores de pendência); Administração para quem tem permissão. No celular ela vira menu que abre e fecha.
-- **Topo** com busca (projetos, telas do projeto e administração) e o usuário com a troca de perfil ("Ver como", só no protótipo).
+- **Topo** com busca (projetos, telas do projeto e administração), o nome do usuário, o botão **Sair** e, só para quem administra acessos, a troca de perfil ("Ver como", só no protótipo, para demonstrar as permissões).
+- **Entrada (login):** sem sessão, só aparece a tela de login (e-mail e senha, mostrar/ocultar senha, "Esqueci a senha" orienta a pedir ao administrador). Erro de e-mail ou senha mostra a mesma mensagem, sem revelar se o e-mail existe. Após 5 senhas erradas o acesso é bloqueado até o administrador gerar nova senha ("Nova senha" em Usuários). Usuário inativo não entra. Senha provisória (usuário novo ou redefinida) obriga a definir nova senha no primeiro acesso (mínimo 8 caracteres, letras e números, diferente da provisória). Entrada, saída, tentativa errada, bloqueio e troca de senha vão para o Histórico de acessos e permissões. No protótipo as contas de demonstração aparecem na tela com a senha fixa 1234; no sistema real o login é o do Portal Processos (seção 2.1) e essas telas de senha são as do portal.
 - **Cabeçalho da página** com trilha de navegação (Projetos / projeto / tela), título e dados do projeto.
 - **Etapas do projeto** como linha do tempo com círculos numerados.
 - **Painel de resumo** à direita nas telas largas (parceiro, instrumento, etapa, período, versão, lançamentos); some no Orçamento para dar espaço à planilha.

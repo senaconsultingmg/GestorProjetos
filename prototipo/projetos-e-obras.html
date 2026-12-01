@@ -116,6 +116,14 @@ header.top{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);
 #gsr button{display:block;width:100%;text-align:left;font:inherit;border:0;background:none;padding:9px 14px;cursor:pointer;border-bottom:1px solid var(--line)}
 #gsr button:hover{background:var(--accent-soft)}#gsr small{color:var(--muted);display:block}
 .usr{display:flex;gap:10px;align-items:center}
+#unm{display:block;font-size:13px;font-weight:600;line-height:1.2}
+#login{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto}#login:empty{display:none}body.deslog .shell{display:none}
+.lgw{display:grid;grid-template-columns:minmax(300px,5fr) minmax(340px,6fr);min-height:100%}
+.lgl{background:#0c2340;color:#fff;padding:48px 44px;display:flex;flex-direction:column;justify-content:center;gap:10px}.lgl h1{font-size:28px;line-height:1.25;margin:18px 0 0;letter-spacing:-.01em}.lgl p{color:#c4d3e6;margin:0;max-width:420px}
+.lgl .brand{display:flex;gap:10px;align-items:center}.lgl .lg{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#fff;color:#0c2340;font-weight:800}.lgl small{display:block;color:#9fb4cf}
+.lgr{display:flex;align-items:center;justify-content:center;padding:28px 18px}.lgc{width:100%;max-width:440px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 3px #10223a12;padding:24px}
+.lgd{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.lgd .tw{max-height:230px;overflow:auto}
+@media(max-width:800px){.lgw{grid-template-columns:1fr}.lgl{padding:24px}.lgl h1{font-size:21px}}
 .usr .av{width:38px;height:38px;border-radius:50%;background:#b9791a;color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
 .usr label{display:block;font-size:11px;color:var(--muted);line-height:1}
 .usr select{border:1px solid var(--line);background:#fff;color:var(--ink);padding:5px 8px;max-width:270px;font-size:13px}
@@ -150,11 +158,12 @@ header.top{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);
   <button class="hb" data-a="nav-tog" aria-label="Menu">☰</button>
   <div class="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gs" type="search" autocomplete="off" placeholder="Buscar projetos, telas, pessoas…" aria-label="Buscar"><div id="gsr"></div></div>
   <span class="sp"></span>
-  <div class="usr"><span class="av" id="uav"></span><div><label for="role">Ver como</label><select id="role" aria-label="Perfil"></select></div></div>
+  <div class="usr"><span class="av" id="uav"></span><div><span id="unm"></span><div id="vc"><label for="role">Ver como</label><select id="role" aria-label="Perfil"></select></div></div><button class="btn sm" data-a="sair" id="sair">Sair</button></div>
 </header>
 <div class="pg"><main id="app"></main><aside id="rp" class="rp"></aside></div>
 </div>
 </div>
+<div id="login"></div>
 <div id="modal"></div>
 <div id="toast"></div>
 <script>
@@ -547,6 +556,7 @@ const TGRP=[['Gestão',['resumo','cad','plano','orc']],['Execução',['prest','s
 function shell(){
  const u=userAtual(),ini=u.nome.split(' ').filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase();
  $('#uav').textContent=ini;
+ {const re=USUARIOS.find(x=>x.id===S.real)||u;$('#unm').textContent=re.nome+(re.id!==u.id?' · vendo como '+perfilDe(u.perfil).nome:'');$('#vc').style.display=adminReal()?'':'none'}
  let n='<h6>Geral</h6><button class="it'+(S.view==='lista'?' on':'')+'" data-a="lista">'+ic('home')+'Projetos</button>';
  if(S.view==='proj'){
   const ts=tabsDisp();
@@ -842,7 +852,7 @@ function vAcessos(){
  if(st==='usuarios')c='<div class="row"><h3 style="margin:0">Usuários</h3><span class="sp"></span><button class="btn p sm" data-a="user-novo">+ Novo usuário</button></div><p class="muted small">Você cria o acesso, escolhe o perfil e os projetos. A senha provisória é trocada no primeiro acesso.</p><div class="tw"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Projetos</th><th>Situação</th><th></th></tr></thead><tbody>'+USUARIOS.map(u=>'<tr><td><b>'+esc(u.nome)+'</b></td><td class="small">'+esc(u.email)+'</td><td>'+esc(perfilDe(u.perfil).nome)+'</td><td class="small">'+(u.projetos==='todos'?'Todos':(u.projetos.map(i=>esc((PROJ.find(p=>p.id===i)||{nome:i}).nome)).join(', ')||'Nenhum'))+'</td><td>'+(u.ativo?pill('Ativo','ok'):pill('Inativo'))+'</td><td style="white-space:nowrap"><button class="btn sm" data-a="user-edit" data-id="'+u.id+'">Editar</button> <button class="btn sm" data-a="user-reset" data-id="'+u.id+'">Nova senha</button> '+(u.id===S.role?'':'<button class="btn sm" data-a="user-tog" data-id="'+u.id+'">'+(u.ativo?'Inativar':'Reativar')+'</button>')+'</td></tr>').join('')+'</tbody></table></div>';
  else if(st==='perfis')c='<div class="row"><h3 style="margin:0">Perfis (cargos) e funções</h3><span class="sp"></span><button class="btn p sm" data-a="perfil-novo">+ Novo perfil</button></div><p class="muted small">Digite o nome do cargo e marque as funções que ele executa. Depois atribua o perfil ao usuário.</p>'+PERFIS.map(p=>{const n=USUARIOS.filter(u=>u.perfil===p.id).length;return'<div class="item"><div class="row"><b>'+esc(p.nome)+'</b><span class="sp"></span><span class="small muted">'+n+' usuário(s) · '+p.funcs.length+' funções</span><button class="btn sm" data-a="perfil-edit" data-id="'+p.id+'">Editar</button><button class="btn sm d" data-a="perfil-del" data-id="'+p.id+'">Excluir</button></div><div class="small muted">'+p.funcs.filter(f=>!f.startsWith('ver_')||f==='ver_valores'&&false).map(f=>{for(const g of FUNC){const x=g[1].find(y=>y[0]===f);if(x)return esc(x[1].split(' (')[0])}return f}).join(' · ')+(p.funcs.some(f=>f.startsWith('ver_')&&f!=='ver_valores'&&f!=='ver_inativos')?' · <i>Abas: '+p.funcs.filter(f=>f.startsWith('ver_')&&f!=='ver_valores'&&f!=='ver_inativos').map(f=>TABN[f.slice(4)]).join(', ')+'</i>':'')+'</div></div>'}).join('');
  else if(st==='armaz')c=vArmaz();
- else c='<h3 style="margin-top:0">Histórico de permissões</h3>'+(ACLOG.length?'<div class="tw"><table><thead><tr><th>Quando</th><th>Quem</th><th>O que mudou</th></tr></thead><tbody>'+ACLOG.slice().reverse().map(x=>'<tr><td>'+fd(x.q)+'</td><td>'+esc(x.quem)+'</td><td>'+esc(x.txt)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted small">Nada registrado ainda.</p>');
+ else c='<h3 style="margin-top:0">Histórico de acessos e permissões</h3>'+(ACLOG.length?'<div class="tw"><table><thead><tr><th>Quando</th><th>Quem</th><th>O que mudou</th></tr></thead><tbody>'+ACLOG.slice().reverse().map(x=>'<tr><td>'+fd(x.q)+'</td><td>'+esc(x.quem)+'</td><td>'+esc(x.txt)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted small">Nada registrado ainda.</p>');
  return'<button class="crumb" data-a="lista">← Projetos</button><h1>Administração</h1><div class="row" style="margin-bottom:10px">'+tb+'</div><div class="card">'+c+'</div>';
 }
 
@@ -1398,6 +1408,87 @@ function stSeed(P){
  D=D0;
 }
 stSeed(PROJ[0]);
+/* ---------- login simulado ----------
+   No sistema real o login é o do Portal Processos (Supabase Auth). Aqui: senha fixa 1234 para todos,
+   exceto quem recebeu senha provisória (guardada em memória, trocada no primeiro acesso). */
+const LOGIN={max:5};
+const emailNorm=s=>String(s||'').trim().toLowerCase();
+const senhaDe=u=>u.senha||SENHA;
+const adminReal=()=>{const u=USUARIOS.find(x=>x.id===S.real);return !!u&&perfilDe(u.perfil).funcs.includes('acessos_admin')};
+const logAc=(quem,txt)=>ACLOG.push({q:HOJE,quem,txt});
+
+function loginMostrar(passo,msg,uid,email){
+ document.body.classList.add('deslog');
+ const ini=n=>n.split(' ').filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+ let f;
+ if(passo==='trocar'){
+  f='<h2 style="margin:0 0 4px">Defina sua nova senha</h2><p class="muted small" style="margin-top:0">Este é seu primeiro acesso (ou a senha foi redefinida). Escolha uma senha só sua.</p>'+
+   '<form id="lgt" data-uid="'+uid+'" autocomplete="off"><label for="lgn">Nova senha</label><input id="lgn" type="password" autocomplete="new-password"><label for="lgc" style="margin-top:8px">Repita a nova senha</label><input id="lgc" type="password" autocomplete="new-password">'+
+   '<p class="muted small">Mínimo de 8 caracteres, com letras e números, diferente da senha provisória.</p><div id="lge" aria-live="polite">'+(msg?errs([msg]):'')+'</div>'+
+   '<div class="row" style="margin-top:10px"><button class="btn p" type="submit">Salvar e entrar</button><button class="btn" type="button" data-a="lg-voltar">Cancelar</button></div></form>';
+ }else{
+  f='<h2 style="margin:0 0 4px">Entrar</h2><p class="muted small" style="margin-top:0">Use o e-mail e a senha do seu acesso.</p>'+
+   '<form id="lgf" autocomplete="off"><label for="lgm">E-mail</label><input id="lgm" type="text" inputmode="email" autocomplete="username" value="'+esc(email||'')+'"><label for="lgs" style="margin-top:8px">Senha</label>'+
+   '<div class="row" style="gap:6px"><input id="lgs" type="password" autocomplete="current-password" style="flex:1"><button class="btn sm" type="button" data-a="lg-ver" aria-label="Mostrar ou ocultar a senha">Mostrar</button></div>'+
+   '<div id="lge" aria-live="polite">'+(msg?errs([msg]):'')+'</div><div class="row" style="margin-top:10px"><button class="btn p" type="submit" style="min-width:120px">Entrar</button><button class="btn" type="button" data-a="lg-esqueci">Esqueci a senha</button></div></form>'+
+   '<div class="lgd"><b>Contas de demonstração</b><p class="muted small" style="margin:2px 0 8px">Só no protótipo. A senha de todas é <b>'+SENHA+'</b>. Clique em “Usar” para preencher.</p>'+
+   '<div class="tw"><table><tbody>'+USUARIOS.map(u=>'<tr><td><b>'+esc(u.nome)+'</b><div class="small muted">'+esc(perfilDe(u.perfil).nome)+(u.ativo?'':' · inativo')+'</div></td><td style="text-align:right"><button class="btn sm" type="button" data-a="lg-usar" data-id="'+u.id+'">Usar</button></td></tr>').join('')+'</tbody></table></div></div>';
+ }
+ $('#login').innerHTML='<div class="lgw"><section class="lgl"><div class="brand"><span class="lg">PO</span><div><b>Projetos e Obras</b><small>Portal Processos · protótipo</small></div></div><h1>Acompanhe projetos, orçamento e prestação de contas em um só lugar.</h1><p>O que você vê depende do perfil do seu acesso. Cada entrada fica registrada.</p></section><section class="lgr"><div class="lgc">'+f+'</div></section></div>';
+ const c=$(passo==='trocar'?'#lgn':email?'#lgs':'#lgm');if(c)c.focus();
+}
+
+function loginErro(msg){const e=$('#lge');if(e)e.innerHTML=errs([msg])}
+
+function loginEnviar(){
+ const em=emailNorm($('#lgm').value),pw=$('#lgs').value;
+ if(!em||!pw){loginErro('Informe o e-mail e a senha.');return}
+ const u=USUARIOS.find(x=>emailNorm(x.email)===em);
+ if(u&&(u.falhas||0)>=LOGIN.max){loginErro('Acesso bloqueado por excesso de tentativas. Peça ao administrador de acessos uma nova senha.');return}
+ if(!u||pw!==senhaDe(u)){
+  if(u){u.falhas=(u.falhas||0)+1;logAc(u.nome,'Tentativa de entrada com senha incorreta ('+u.falhas+'ª)');if(u.falhas>=LOGIN.max){logAc(u.nome,'Acesso bloqueado por '+LOGIN.max+' tentativas incorretas');loginErro('Acesso bloqueado por excesso de tentativas. Peça ao administrador de acessos uma nova senha.');return}}
+  loginErro('E-mail ou senha incorretos.');$('#lgs').value='';$('#lgs').focus();return}
+ if(!u.ativo){loginErro('Seu acesso está inativo. Procure o administrador de acessos.');return}
+ u.falhas=0;
+ if(u.trocar){loginMostrar('trocar','',u.id);return}
+ loginEntrar(u);
+}
+
+function loginTrocar(){
+ const u=USUARIOS.find(x=>x.id===$('#lgt').dataset.uid),n=$('#lgn').value,c=$('#lgc').value,er=[];
+ if(n.length<8||!/[A-Za-z]/.test(n)||!/\d/.test(n))er.push('A senha precisa ter ao menos 8 caracteres, com letras e números.');
+ if(n===senhaDe(u))er.push('Escolha uma senha diferente da provisória.');
+ if(n!==c)er.push('As duas senhas não são iguais.');
+ if(er.length){$('#lge').innerHTML=errs(er);return}
+ u.senha=n;u.trocar=false;logAc(u.nome,'Senha definida no primeiro acesso');loginEntrar(u);
+}
+
+function loginEntrar(u){
+ S.real=u.id;S.role=u.id;S.view='lista';S.tab='resumo';S.rel=null;S.orcFull=false;
+ logAc(u.nome,'Entrou no sistema');
+ document.body.classList.remove('deslog');$('#login').innerHTML='';
+ fillRole();render();
+}
+
+function loginSair(){
+ const u=USUARIOS.find(x=>x.id===S.real);if(u)logAc(u.nome,'Saiu do sistema');
+ fechar();S.real=null;S.view='lista';S.rel=null;S.orcFull=false;
+ const g=$('#gs');if(g)g.value='';
+ loginMostrar();
+}
+
+document.addEventListener('submit',e=>{
+ if(e.target.id==='lgf'){e.preventDefault();loginEnviar()}
+ else if(e.target.id==='lgt'){e.preventDefault();loginTrocar()}
+});
+
+const LOGIN_ACT={
+ 'lg-usar':id=>{const u=USUARIOS.find(x=>x.id===id);loginMostrar('entrar','',null,u.email)},
+ 'lg-ver':(id,t)=>{const i=$('#lgs');const v=i.type==='password';i.type=v?'text':'password';t.textContent=v?'Ocultar':'Mostrar'},
+ 'lg-esqueci':()=>{loginErro('A senha é redefinida pelo administrador de acessos, que gera uma senha provisória para você. No sistema real isso será pelo Portal Processos.')},
+ 'lg-voltar':()=>loginMostrar(),
+ 'sair':()=>loginSair()
+};
 /* ---------- ações ---------- */
 const STG={sdi:'sdt',sfi:'sft',fi:'ft',di:'dt',pcf:'pct',pdi:'pdt',pfi:'pff'};
 function stageShow(t){const old=document.getElementById('stg-'+t.id);if(old)old.remove();if(!t.files.length)return;const nm=[...t.files].map(f=>esc(f.name)).join(', ');const d=document.createElement('div');d.id='stg-'+t.id;d.className='row';d.style.cssText='margin-top:6px;gap:6px;align-items:center';d.innerHTML='<span class="small muted" style="flex:1">📎 '+t.files.length+' arquivo(s) selecionado(s): '+nm+'. Confira a categoria e clique em Enviar.</span><button class="btn p" type="button" data-a="arq-enviar" data-id="'+t.id+'">Enviar</button><button class="btn" type="button" data-a="arq-cancel" data-id="'+t.id+'">Cancelar</button>';t.closest('.row').insertAdjacentElement('afterend',d)}
@@ -1436,6 +1527,7 @@ document.addEventListener('click',e=>{
  const a=t.dataset.a,id=t.dataset.id;
  if(a==='fechar-bg'){if(e.target===t)fechar();return}
  if(t.tagName==='SELECT'||(t.tagName==='INPUT'&&t.type!=='button'))return;
+ if(LOGIN_ACT[a]&&LOGIN_ACT[a](id,t)!=='pass')return;
  if(STAFF_ACT[a]&&STAFF_ACT[a](id,t)!=='pass')return;
  switch(a){
   case'acessos':S.view='acessos';S.ax='usuarios';render();break;
@@ -1444,9 +1536,9 @@ document.addEventListener('click',e=>{
   case'user-edit':userForm(id);break;
   case'user-salvar':{const n=$('#un').value.trim(),em=$('#ue').value.trim().toLowerCase(),pa=$('#up').value,td=$('#utd').checked,pj=[...document.querySelectorAll('.upj:checked')].map(x=>x.value),er=[];if(!n)er.push('Informe o nome.');if(!/^\S+@\S+\.\S+$/.test(em))er.push('Informe um e-mail válido.');if(USUARIOS.some(u=>u.email===em&&u.id!==id))er.push('Já existe um usuário com esse e-mail.');if(!pa)er.push('Escolha o perfil do usuário.');if(!td&&!pj.length)er.push('Escolha ao menos um projeto, ou marque todos.');if(id&&id===S.role&&!perfilDe(pa).funcs.includes('acessos_admin'))er.push('Você não pode tirar de si mesmo a administração de acessos.');if(er.length){$('#le').innerHTML=errs(er);break}
    const pr=td?'todos':pj;if(id){const u=USUARIOS.find(x=>x.id===id),ant=perfilDe(u.perfil).nome;Object.assign(u,{nome:n,email:em,perfil:pa,projetos:pr});ACLOG.push({q:HOJE,quem:who(),txt:'Usuário alterado: '+n+' ('+ant+' → '+perfilDe(pa).nome+')'});fechar();fillRole();render();break}
-   const sp=senhaProv();USUARIOS.push({id:'U'+(USUARIOS.length+1),nome:n,email:em,perfil:pa,projetos:pr,ativo:true});ACLOG.push({q:HOJE,quem:who(),txt:'Usuário criado: '+n+' com o perfil '+perfilDe(pa).nome});fechar();fillRole();render();senhaModal(n,sp);break}
+   const sp=senhaProv();USUARIOS.push({id:'U'+(USUARIOS.length+1),nome:n,email:em,perfil:pa,projetos:pr,ativo:true,senha:sp,trocar:true,falhas:0});ACLOG.push({q:HOJE,quem:who(),txt:'Usuário criado: '+n+' com o perfil '+perfilDe(pa).nome});fechar();fillRole();render();senhaModal(n,sp);break}
   case'user-tog':{const u=USUARIOS.find(x=>x.id===id);u.ativo=!u.ativo;ACLOG.push({q:HOJE,quem:who(),txt:(u.ativo?'Usuário reativado: ':'Usuário inativado: ')+u.nome});fillRole();render();break}
-  case'user-reset':{const u=USUARIOS.find(x=>x.id===id),sp=senhaProv();ACLOG.push({q:HOJE,quem:who(),txt:'Nova senha provisória gerada para '+u.nome});senhaModal(u.nome,sp);break}
+  case'user-reset':{const u=USUARIOS.find(x=>x.id===id),sp=senhaProv();u.senha=sp;u.trocar=true;u.falhas=0;ACLOG.push({q:HOJE,quem:who(),txt:'Nova senha provisória gerada para '+u.nome});senhaModal(u.nome,sp);break}
   case'perfil-novo':perfilForm();break;
   case'perfil-edit':perfilForm(id);break;
   case'perfil-grupo':{const bx=[...document.querySelectorAll('#pg'+id+' .pfn')],all=bx.every(x=>x.checked);bx.forEach(x=>x.checked=!all);break}
@@ -1699,6 +1791,7 @@ let pcSel=null;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
 fillRole();
 render();
+loginMostrar();
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.orcFull&&!$('#modal').innerHTML.trim()){S.orcFull=false;render()}});
 

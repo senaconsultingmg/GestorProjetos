@@ -22,6 +22,7 @@ Registro de por que o sistema é como é. Complementa `ESPECIFICACAO.md`.
 - **Acesso:** funções (catálogo) → perfis → usuários, com escopo por projeto; relatório emitido por quem tem a função `rel_emite`.
 - **Equipe (staff):** o cargo é um item de mão de obra do orçamento, com rubrica, tipo de contrato, carga horária e componentes (salário, encargos, benefícios, documentos) que dizem o que é prestado mensalmente e qual documento é exigido (obrigatório ou não). Pessoas têm documentos pessoais protegidos (função `staff_dados`, senha, registro). A prestação mensal é feita na aba Equipe por mês → cargo → pessoa e termina com salário líquido, outros ganhos e encargos/despesas; **o salário líquido vai ao orçamento** como lançamento do item.
 - **Armazenamento:** vários destinos (Storage, Drive, bucket), um principal e cópias, só ativados após teste de conexão; modelo de pastas com {processo},{ano},{mes},{ano-mes},{verba},{item},{acao}.
+- **Login:** protótipo tem tela de entrada simulada (e-mail + senha 1234, senha provisória com troca obrigatória, bloqueio após 5 erros, Sair, registro no histórico); "Ver como" só para administrador de acessos. No sistema real o login é do Portal (mesma sessão); nada de senha guardada pelo módulo.
 - **Layout:** barra lateral escura, topo com busca, trilha de navegação, etapas em círculos, painel de resumo (inspirado no Portal Tripolo).
 
 ## Como o dono do produto trabalha

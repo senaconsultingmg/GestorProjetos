@@ -1,6 +1,6 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _base import HTML, SHOTS
+from _base import HTML, SHOTS, entrar
 from playwright.sync_api import sync_playwright
 def F(n):return {'name':n,'mimeType':'application/pdf','buffer':b'x'}
 def up(pg,sel_t,val,inp,nome):
@@ -8,7 +8,7 @@ def up(pg,sel_t,val,inp,nome):
 with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page(viewport={'width':1440,'height':1000});errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.goto(HTML); pg.click('[data-a=abrir]')
+    pg.goto(HTML); entrar(pg); pg.click('[data-a=abrir]')
     # 1) coordenador cria item de mão de obra com documentos programados
     pg.select_option('#role','coord'); pg.click('.tabs >> text=Orçamento')
     pg.evaluate("itemForm('c')"); pg.select_option('#iv','V3'); pg.fill('#in','Monitores'); pg.check('#imo')
