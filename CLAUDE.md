@@ -25,6 +25,7 @@ prototipo/
     g_staff.js              equipe (staff): item de mão de obra, pessoas, prestação mensal
     h_login.js              login simulado: entrar, primeiro acesso, bloqueio, sair
     i_catalogo.js           catálogos da empresa: documentos, componentes de mão de obra, modelos de cargo
+    j_rescisao.js           desligamento, prestação da rescisão e lista de desligados
     f_actions.js            eventos (cliques, mudanças, envio de arquivos)
     z_tail.html
   construir.sh            junta a fonte e confere a sintaxe

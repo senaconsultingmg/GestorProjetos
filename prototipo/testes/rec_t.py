@@ -33,7 +33,7 @@ with sync_playwright() as p:
     pg.click('[data-a=stp-recolher]'); pg.click('[data-a=stp-recolher-ok]'); ok('motivo' in pg.inner_text('#le'),'motivo obrigatório')
     pg.fill('#srm','Cadastrada no cargo errado'); pg.click('[data-a=stp-recolher-ok]'); pg.wait_for_timeout(100)
     ok(L(pg,'2026-11')[1]=='rascunho','lançamento volta a rascunho')
-    ok(pg.locator('[data-a=stp-salvar]').count()==1,'prestação reabre editável')
+    ok(pg.locator('[data-a=stp-salvar]').count()>=1,'prestação reabre editável')
     ok(pg.evaluate("D.lanc.find(l=>l.id===stLanc('E3','2026-11').id).hist.some(h=>JSON.stringify(h).includes('Recolheu'))"),'recolhimento no histórico do lançamento')
     pg.click('[data-a=fechar]')
     # agora a troca de cargo leva a prestação em aberto
@@ -51,7 +51,7 @@ with sync_playwright() as p:
     ok(pg.locator('[data-a=stp-reabrir]').count()==1,'analista pode reabrir prestação aprovada')
     pg.click('[data-a=stp-reabrir]'); pg.fill('#srm','Rubrica errada'); pg.click('[data-a=stp-recolher-ok]')
     ok(L(pg,'2026-10')[1]=='devolvido','outubro reaberto como devolvido')
-    pg.select_option('#role','coord'); pg.click('.tabs >> text=Equipe'); pg.select_option('#mes','2026-10'); pg.click('[data-a=stp-abrir][data-id=E3]'); pg.click('[data-a=stp-salvar]'); pg.wait_for_timeout(100)
+    pg.select_option('#role','coord'); pg.click('.tabs >> text=Equipe'); pg.select_option('#mes','2026-10'); pg.click('[data-a=stp-abrir][data-id=E3]'); pg.locator('[data-a=stp-salvar]').first.click(); pg.wait_for_timeout(100)
     l=L(pg,'2026-10'); ok(l[2]==nid and l[3]=='V2','outubro corrigido vai ao novo centro de custo')
     # mês travado: setembro não recolhe nem reabre
     pg.select_option('#role','analista'); pg.click('.tabs >> text=Equipe'); pg.select_option('#mes','2026-09'); pg.click('[data-a=stp-abrir][data-id=E3]')

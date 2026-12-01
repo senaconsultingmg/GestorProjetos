@@ -28,7 +28,8 @@ const moDe=p=>(itemDe(p.item)||{mo:{comp:[]}}).mo;
 const prestVal=p=>moDe(p).comp.filter(c=>c.prest&&c.tipo!=='doc');
 const prestDoc=p=>moDe(p).comp.filter(c=>c.prest&&c.doc);
 const stReg=(pid,m)=>(D.staffPC&&D.staffPC[m+'|'+pid])||{sit:'trab',data:'',val:{},arq:[],liq:'',outros:'',encT:'',obs:''};
-const stLanc=(pid,m)=>D.lanc.find(l=>l.orig&&l.orig.pid===pid&&l.orig.m===m);
+const stLanc=(pid,m)=>D.lanc.find(l=>l.orig&&!l.orig.resc&&l.orig.pid===pid&&l.orig.m===m);
+const stRescL=pid=>D.lanc.find(l=>l.orig&&l.orig.resc&&l.orig.pid===pid);
 const nidL=()=>'L'+(Math.max(0,...D.lanc.map(l=>parseInt(l.id.slice(1),10)||0))+1);
 const stMeses=()=>{if(!D.exIni)return[];const a=D.exIni.slice(0,7),h=HOJE.slice(0,7),f=D.exFim?D.exFim.slice(0,7):h;return mesesDe(a,h<f?h:f)};
 const stMesSel=()=>{const ms=stMeses();return ms.includes(S.mes)?S.mes:(ms.slice(-1)[0]||S.mes)};
@@ -46,6 +47,7 @@ function stFaltas(p,m,r){
 const stFull=(p,m)=>!stFaltas(p,m).length;
 const docsOk=(p,r)=>{const ob=prestDoc(p).filter(c=>c.obrig&&!(r.val[c.id]||{}).nd);return[ob.filter(c=>r.arq.some(a=>a.t===c.id)).length,ob.length]};
 const stPode=(p,m)=>{const l=stLanc(p.id,m);return has('staff_prest')&&!trancado()&&!travado(m)&&(!l||l.st==='rascunho'||l.st==='devolvido')};
+const stEnvPode=(p,m)=>{const l=stLanc(p.id,m);return !!(l&&l.st==='rascunho'&&stFull(p,m)&&has('staff_prest')&&!trancado()&&!travado(m))};
 const stRecPode=(l,m)=>!!(l&&l.st==='lancado'&&has('staff_prest')&&!trancado()&&!travado(m));
 const stReabPode=(l,m)=>!!(l&&l.st==='aprovado'&&has('staff_analisa')&&!trancado()&&!travado(m));
 /* recolher (em análise → rascunho) ou reabrir (aprovado → devolvido) para correção, sempre com motivo */
@@ -61,6 +63,14 @@ function stRemap(p,oldIt,newIt,m){
  const mp={};oldIt.mo.comp.forEach(c=>{const n=newIt.mo.comp.find(x=>x.id===c.id&&c.tipo==='sal'||x.tipo===c.tipo&&nrm(x.nome)===nrm(c.nome)||(c.doc&&x.doc&&nrm(x.doc)===nrm(c.doc)));if(n)mp[c.id]=n.id});
  const v={};Object.keys(r.val||{}).forEach(k=>{if(mp[k])v[mp[k]]=r.val[k]});r.val=v;
  r.arq.forEach(a=>{if(a.t!=='sit'&&a.t!=='outro')a.t=mp[a.t]||'outro'});
+}
+/* situação de cada pessoa no ciclo do mês */
+const CICLO=[['sem','Sem prestação','#c9d2dc'],['pre','Em preenchimento','#d99a00'],['pro','Pronta para enviar','#7aa7d6'],['env','Enviada (em análise)','#004791'],['dev','Devolvida','#c0392b'],['apr','Aprovada','#2e9e57']];
+function stCat(p,m){const l=stLanc(p.id,m);if(l&&l.st==='aprovado')return'apr';if(l&&l.st==='lancado')return'env';if(l&&l.st==='devolvido')return'dev';if(!l&&!(D.staffPC&&D.staffPC[m+'|'+p.id]))return'sem';return stFull(p,m)?'pro':'pre'}
+function stCicloHtml(m){
+ const ps=D.equipe.filter(p=>stAtiva(p,m)),n=ps.length,c={};CICLO.forEach(x=>c[x[0]]=0);ps.forEach(p=>c[stCat(p,m)]++);
+ if(!n)return'<div class="small muted">Nenhuma pessoa ativa no mês.</div>';
+ return'<div class="ciclo" aria-label="Ciclo da prestação do mês"><div class="row" style="justify-content:space-between;margin-bottom:4px"><b class="small">Ciclo de '+mesNome(m)+': '+n+' pessoa(s)</b><span class="small muted">'+c.apr+' de '+n+' aprovada(s)</span></div><div class="cbar">'+CICLO.filter(x=>c[x[0]]).map(x=>'<i style="width:'+(c[x[0]]*100/n)+'%;background:'+x[2]+'" title="'+x[1]+': '+c[x[0]]+'"></i>').join('')+'</div><div class="cleg">'+CICLO.map(x=>'<span class="small'+(c[x[0]]?'':' muted')+'" data-ciclo="'+x[0]+'"><i style="background:'+x[2]+'"></i>'+x[1]+' <b>'+c[x[0]]+'</b></span>').join('')+'</div></div>';
 }
 function stMesSt(m){const ls=D.equipe.filter(p=>stAtiva(p,m)).map(p=>stLanc(p.id,m));if(ls.some(l=>l&&l.st==='devolvido'))return'devolvida';if(!ls.length||ls.some(l=>!l||l.st==='rascunho'))return'aberta';if(ls.every(l=>l.st==='aprovado'))return'aprovada';return'em_analise'}
 function stNomeIt(p,k){if(k==='sit')return'Situação no mês';if(k==='outro')return'Outro documento';const c=moDe(p).comp.find(x=>x.id===k);return c?c.doc||c.nome:k}
@@ -82,10 +92,10 @@ function vStaff(){
  const ativos=D.equipe.filter(p=>stAtiva(p,m)),afast=ativos.filter(p=>stReg(p.id,m).sit!=='trab').length;
  const prevMes=sum(its.map(i=>mOrc(i,m))),liq=sum(ativos.map(p=>{const l=stLanc(p.id,m);return l&&l.st!=='rascunho'?l.valor:0}));
  const kpi=(l,v,c)=>'<div class="card kpi" style="margin:0"><div class="l">'+l+'</div><div class="v"'+(c?' style="color:'+c+'"':'')+'>'+v+'</div></div>';
- const cab='<div class="card"><div class="row"><h2 style="margin:0">Prestação de contas da equipe</h2><span class="sp"></span><label class="small" for="mes">Mês</label><select id="mes" data-a="mes" style="width:auto">'+ms.map(x=>'<option value="'+x+'"'+(x===m?' selected':'')+'>'+mesNome(x)+'</option>').join('')+'</select>'+pill(STM[sm][0],STM[sm][1])+(travado(m)?pill('🔒 Mês travado'):'')+'</div><p class="muted small" style="margin-bottom:0">Os cargos vêm dos centros de custo de <b>mão de obra</b> do orçamento. Para cada pessoa, informe a situação no mês, os valores e documentos programados no centro de custo, a data do pagamento e, ao fim, o salário líquido, os outros ganhos e os encargos e despesas. <b>O salário líquido de cada pessoa é levado ao orçamento</b>, no centro de custo do cargo.</p></div>';
+ const cab='<div class="card"><div class="row"><h2 style="margin:0">Prestação de contas da equipe</h2><span class="sp"></span><label class="small" for="mes">Mês</label><select id="mes" data-a="mes" style="width:auto">'+ms.map(x=>'<option value="'+x+'"'+(x===m?' selected':'')+'>'+mesNome(x)+'</option>').join('')+'</select>'+pill(STM[sm][0],STM[sm][1])+(travado(m)?pill('🔒 Mês travado'):'')+'</div>'+stCicloHtml(m)+'<p class="muted small" style="margin-bottom:0">Os cargos vêm dos centros de custo de <b>mão de obra</b> do orçamento. Para cada pessoa, informe a situação no mês, os valores e documentos programados no centro de custo, a data do pagamento e, ao fim, o salário líquido, os outros ganhos e os encargos e despesas. <b>O salário líquido de cada pessoa é levado ao orçamento</b>, no centro de custo do cargo.</p></div>';
  const topo='<div class="grid g4" style="margin-bottom:12px">'+kpi('Vagas ocupadas',oc+' / '+mx,oc>mx?'var(--bad)':'')+kpi('Afastados em '+mCurto(m),afast,afast?'var(--warn)':'')+kpi('Previsto no orçamento',stMv(prevMes))+kpi('Líquido enviado ao orçamento',stMv(liq))+'</div>';
  const cargos=its.length?its.map(i=>{const x=i.mo,pes=D.equipe.filter(p=>p.item===i.id),o=stOcupI(i.id),pm=pes.filter(p=>stAtiva(p,m));
-  const lin=pm.map(p=>{const r=stReg(p.id,m),l=stLanc(p.id,m),f=stFaltas(p,m),dk=docsOk(p,r);return'<tr><td><b>'+esc(p.nome)+'</b><div class="small muted">desde '+fd(p.adm)+(p.deslig?' · até '+fd(p.deslig):'')+'</div></td><td>'+pill(SIT[r.sit][0].split(' (')[0],SIT[r.sit][1])+(r.sit!=='trab'&&r.sitIni?'<div class="small muted">'+fd(r.sitIni)+' a '+fd(r.sitFim)+'</div>':'')+'</td><td class="small">'+(dk[1]?(dk[0]===dk[1]?'<span class="ok">✓</span>':'<span class="bad">'+dk[0]+'/'+dk[1]+'</span>')+' obrigatórios':'<span class="muted">—</span>')+'<div>'+(f.length?'<span style="color:var(--warn)" title="Falta: '+esc(f.join(', '))+'">falta '+f.length+' pendência(s)</span>':'<span class="ok">✓ completo</span>')+'</div></td><td class="n">'+(parseFloat(r.liq)>0?stMv(parseFloat(r.liq)):'<span class="muted">—</span>')+'</td><td style="white-space:nowrap">'+(l?'<b>'+l.id+'</b> '+pill(ST[l.st][0],ST[l.st][1]):'<span class="muted small">não gerado</span>')+'</td><td style="white-space:nowrap"><button class="btn sm" data-a="stp-abrir" data-id="'+p.id+'">'+(stPode(p,m)?'Prestar contas':has('staff_analisa')&&l&&l.st==='lancado'?'Analisar':'Ver')+'</button>'+(ger?' <button class="btn sm" data-a="st-edit" data-id="'+p.id+'" title="Cadastro da pessoa">✎</button>':'')+'</td></tr>'}).join('');
+  const lin=pm.map(p=>{const r=stReg(p.id,m),l=stLanc(p.id,m),f=stFaltas(p,m),dk=docsOk(p,r);return'<tr><td><b>'+esc(p.nome)+'</b><div class="small muted">desde '+fd(p.adm)+(p.deslig?' · até '+fd(p.deslig):'')+'</div></td><td>'+pill(SIT[r.sit][0].split(' (')[0],SIT[r.sit][1])+(r.sit!=='trab'&&r.sitIni?'<div class="small muted">'+fd(r.sitIni)+' a '+fd(r.sitFim)+'</div>':'')+'</td><td class="small">'+(dk[1]?(dk[0]===dk[1]?'<span class="ok">✓</span>':'<span class="bad">'+dk[0]+'/'+dk[1]+'</span>')+' obrigatórios':'<span class="muted">—</span>')+'<div>'+(f.length?'<span style="color:var(--warn)" title="Falta: '+esc(f.join(', '))+'">falta '+f.length+' pendência(s)</span>':'<span class="ok">✓ completo</span>')+'</div></td><td class="n">'+(parseFloat(r.liq)>0?stMv(parseFloat(r.liq)):'<span class="muted">—</span>')+'</td><td style="white-space:nowrap">'+(l?'<b>'+l.id+'</b> '+pill(ST[l.st][0],ST[l.st][1]):'<span class="muted small">não gerado</span>')+'</td><td><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;min-width:150px"><button class="btn sm" data-a="stp-abrir" data-id="'+p.id+'">'+(stPode(p,m)?'Prestar contas':has('staff_analisa')&&l&&l.st==='lancado'?'Analisar':'Ver')+'</button>'+(stEnvPode(p,m)?' <button class="btn sm p" data-a="st-enviar-um" data-id="'+p.id+'">Enviar</button>':'')+(ger?' <button class="btn sm" data-a="st-edit" data-id="'+p.id+'" title="Cadastro da pessoa">✎</button>':'')+(ger&&!p.deslig?' <button class="btn sm" data-a="st-desligar" data-id="'+p.id+'">Desligar</button>':'')+'</div></td></tr>'}).join('');
   const docs=x.comp.filter(c=>c.prest&&c.doc);
   return'<div class="card"><div class="row"><h2 style="margin:0">'+esc(x.cargo)+'</h2>'+pill(esc(x.regime))+pill(o+' de '+x.qtd+' vaga(s)',o>=x.qtd?'ok':'warn')+pill('Rubrica '+esc((itens().find(y=>y.id===i.id)||{}).vnome||''),'info')+'<span class="sp"></span>'+(ger&&o<x.qtd?'<button class="btn sm p" data-a="st-nova" data-id="'+i.id+'">+ Pessoa</button>':'')+(has('ver_orc')?'<button class="btn sm" data-a="tab" data-id="orc">Ver no orçamento</button>':'')+'</div>'+
   '<div class="small muted" style="margin-top:2px">Orçamento: '+esc(i.vnome.replace('Rubrica ',''))+' › '+esc(i.nome)+(chTxt(x)?' · '+chTxt(x):'')+' · previsto por pessoa '+stMv(custoUnit(x))+' (salário '+stMv(salDe(x))+(custoG(x,'enc')?' + encargos '+stMv(custoG(x,'enc')):'')+(custoG(x,'ben')?' + benefícios '+stMv(custoG(x,'ben')):'')+')</div>'+
@@ -95,11 +105,12 @@ function vStaff(){
   (pes.filter(p=>!stAtiva(p,m)).length?'<div class="small muted" style="margin-top:4px">Fora deste mês: '+pes.filter(p=>!stAtiva(p,m)).map(p=>esc(p.nome)+(ger?' <button class="crumb" data-a="st-edit" data-id="'+p.id+'">editar</button>':'')).join(', ')+'</div>':'')+'</div>'}).join(''):'<div class="alert warn">Nenhum cargo de equipe. Os cargos são criados no <b>Orçamento</b>, como centro de custo do tipo <b>mão de obra</b>.</div>';
  const prontos=ativos.length>0&&ativos.every(p=>stFull(p,m)),aEnviar=ativos.filter(p=>{const l=stLanc(p.id,m);return l&&l.st==='rascunho'}),emAn=ativos.filter(p=>{const l=stLanc(p.id,m);return l&&l.st==='lancado'});
  let acao='';
- if(has('staff_prest')&&!travado(m)&&aEnviar.length)acao+='<button class="btn p" data-a="st-enviar"'+(prontos?'':' disabled')+'>Enviar prestação da equipe ao analista</button>'+(prontos?'':'<span class="small bad">Complete a prestação de todas as pessoas antes de enviar.</span>');
+ const prontas=aEnviar.filter(p=>stFull(p,m));
+ if(has('staff_prest')&&!travado(m)&&aEnviar.length)acao+='<button class="btn p" data-a="st-enviar"'+(prontas.length?'':' disabled')+'>Enviar as prontas ao analista ('+prontas.length+')</button>'+(prontas.length<aEnviar.length?'<span class="small muted">'+(aEnviar.length-prontas.length)+' ainda incompleta(s): ficam em preenchimento. Também é possível enviar uma por uma.</span>':'');
  if(has('staff_prest')&&!travado(m)&&!trancado()&&emAn.length)acao+='<button class="btn" data-a="st-recolher">Recolher envio para correção</button>';
  if(has('staff_analisa')&&emAn.length)acao+='<button class="btn p" data-a="st-aprovar-todos">Aprovar todas em análise ('+emAn.length+')</button><span class="small muted">Para devolver uma pessoa, abra-a em “Analisar”.</span>';
  if(!acao)acao='<span class="small muted">'+(sm==='aprovada'?'Prestação da equipe aprovada.':sm==='em_analise'?'Prestação em análise pelo analista.':'Preencha a prestação de cada pessoa.')+'</span>';
- return cab+topo+cargos+'<div class="card row">'+acao+'</div>';
+ return cab+topo+cargos+'<div class="card row">'+acao+'</div>'+vDesligados();
 }
 
 /* ---------- cadastro: resumo dos cargos ---------- */
@@ -164,7 +175,7 @@ function stForm(id,iid){
  const p=id?D.equipe.find(x=>x.id===id):null,its=moItens(),sel=p?p.item:iid,ac=p?p.acoes:(itemDe(sel)?itemDe(sel).mo.acoes:[]);
  M={pdocs:[]};
  modal(p?'Cadastro da pessoa':'Nova pessoa da equipe','<div id="le"></div><label class="f" for="sn">Nome completo</label><input id="sn" value="'+esc(p?p.nome:'')+'"><label class="f" for="sg">Cargo (centro de custo de mão de obra)</label><select id="sg">'+(sel?'':'<option value="">Selecione…</option>')+its.map(i=>{const l=i.mo.qtd-stOcupI(i.id,id),meu=p&&p.item===i.id;return'<option value="'+i.id+'"'+(i.id===sel?' selected':'')+(l<=0&&!meu?' disabled':'')+'>'+esc(i.mo.cargo)+' — '+(meu?'cargo atual':l>0?l+' vaga(s) livre(s)':'sem vaga')+'</option>'}).join('')+'</select>'+
- '<div class="row"><div style="flex:1;min-width:130px"><label class="f" for="sa">Admissão</label><input type="date" id="sa" value="'+(p?p.adm:'')+'"></div>'+(p?'<div style="flex:1;min-width:130px"><label class="f" for="sd">Desligamento (se houver)</label><input type="date" id="sd" value="'+(p.deslig||'')+'"></div>':'')+'</div>'+
+ '<div class="row"><div style="flex:1;min-width:130px"><label class="f" for="sa">Admissão</label><input type="date" id="sa" value="'+(p?p.adm:'')+'"></div>'+(p&&p.deslig?'<div style="flex:1;min-width:130px"><label class="f" for="sd">Desligamento</label><input type="date" id="sd" value="'+p.deslig+'"><div class="small muted">'+esc(DESTIPO[p.desTipo]||'')+'</div></div>':'')+'</div>'+
  '<label class="f">Ações que esta pessoa pode realizar</label><div>'+D.acoes.map(a=>'<label class="chk" style="border:0;padding:2px 0"><input type="checkbox" class="sac" value="'+a.id+'"'+((ac||[]).includes(a.id)?' checked':'')+'> '+esc(a.nome)+'</label>').join('')+'</div>'+
  '<h3 style="margin-top:12px">🔒 Documentos pessoais</h3><p class="small muted" style="margin-top:0">Identidade, comprovante de endereço, escolaridade, contrato e outros. Ficam em área protegida: só quem tem a função “Vê os documentos protegidos da equipe” consulta, com senha, e cada consulta é registrada.</p>'+
  (p?'<div class="small">'+(p.docsP||[]).length+' documento(s) guardado(s). '+(has('staff_dados')?'<button class="btn sm" data-a="stdoc-senha" data-id="'+p.id+'">🔒 Abrir documentos pessoais</button>':'<span class="muted">Você não tem acesso a eles.</span>')+'</div>':'')+
@@ -200,7 +211,7 @@ function stpForm(pid,m){
  '<h3 style="margin-top:14px">Fechamento da folha do mês</h3><div class="row">'+nf('spliq','Salário líquido (R$)',r.liq)+nf('spout','Total de outros ganhos (R$)',r.outros)+nf('spenc','Total de encargos e despesas (R$)',r.encT)+'</div><div class="small muted">O <b>salário líquido</b> é o valor levado ao orçamento, no centro de custo “'+esc(it0.nome)+'” de '+mesNome(m)+'. Use 0 quando não houver outros ganhos ou encargos.</div>'+
  '<label class="f" for="sob">Observação</label><textarea id="sob" rows="2"'+dis+'>'+esc(r.obs||'')+'</textarea><div id="sfalta" class="small" style="margin-top:6px"></div>'+
  (an?'<label class="f" for="spar">Parecer do analista</label><textarea id="spar" rows="2" placeholder="Obrigatório para devolver"></textarea>':''),
- '<button class="btn" data-a="fechar">'+(ed?'Cancelar':'Fechar')+'</button>'+(ed?'<button class="btn p" data-a="stp-salvar">'+(l&&l.st==='devolvido'?'Salvar e reenviar':'Salvar')+'</button>':'')+(an?'<button class="btn d" data-a="stp-devolver">Devolver</button><button class="btn p" data-a="stp-aprovar">Aprovar</button>':'')+(stRecPode(l,m)?'<button class="btn" data-a="stp-recolher" data-id="'+pid+'">Recolher para correção</button>':'')+(stReabPode(l,m)?'<button class="btn" data-a="stp-reabrir" data-id="'+pid+'">Reabrir para correção</button>':''));
+ '<button class="btn" data-a="fechar">'+(ed?'Cancelar':'Fechar')+'</button>'+(ed?'<button class="btn" data-a="stp-salvar">'+(l&&l.st==='devolvido'?'Salvar e reenviar':'Salvar')+'</button>'+(!l||l.st!=='devolvido'?'<button class="btn p" data-a="stp-salvar" data-env="1">Salvar e enviar ao analista</button>':''):'')+(an?'<button class="btn d" data-a="stp-devolver">Devolver</button><button class="btn p" data-a="stp-aprovar">Aprovar</button>':'')+(stRecPode(l,m)?'<button class="btn" data-a="stp-recolher" data-id="'+pid+'">Recolher para correção</button>':'')+(stReabPode(l,m)?'<button class="btn" data-a="stp-reabrir" data-id="'+pid+'">Reabrir para correção</button>':''));
  stLive();stFileList();
 }
 function stLeitura(){const p=D.equipe.find(x=>x.id===M.sp.pid),val={};prestVal(p).forEach(c=>{const nd=$('#spn_'+c.id).checked;val[c.id]=nd?{nd:true}:{v:parseFloat($('#spv_'+c.id).value)||0}});return{sit:$('#sit').value,sitIni:$('#sit1').value,sitFim:$('#sit2').value,sitMot:$('#sitm').value.trim(),data:$('#spdt').value,val,arq:M.arq,liq:$('#spliq').value,outros:$('#spout').value,encT:$('#spenc').value,obs:$('#sob').value.trim()}}
@@ -245,7 +256,7 @@ const STAFF_ACT={
  'stdoc-ver':(id,t)=>{const p=D.equipe.find(x=>x.id===id),d=p.docsP[+t.dataset.i];stLog(p,'abriu '+d.tipo);toast('Abertura registrada: '+d.tipo+' — '+d.nome)},
  'stp-abrir':id=>stpForm(id,stMesSel()),
  'srm-arq':id=>{M.arq.splice(+id,1);stFileList();stLive()},
- 'stp-salvar':()=>{
+ 'stp-salvar':(id,t)=>{const env=!!(t&&t.dataset.env);
   const {pid,m}=M.sp,p=D.equipe.find(x=>x.id===pid),r=stLeitura(),er=[];
   if(r.sit!=='trab'&&r.sitIni&&r.sitFim&&r.sitFim<r.sitIni)er.push('O fim da situação é antes do início.');
   if(r.data&&r.data>HOJE)er.push('A data do pagamento não pode ser futura.');
@@ -255,21 +266,23 @@ const STAFF_ACT={
   if(er.length){$('#le').innerHTML=errs(er);return}
   D.staffPC[m+'|'+pid]=r;
   const l0=stLanc(pid,m),dev=l0&&l0.st==='devolvido',full=stFull(p,m);
-  const l=stSync(p,m,dev&&full?'lancado':null,dev&&full?'Corrigiu e reenviou':'Atualizou a prestação da equipe',full?'completa':'incompleta');
+  if(env&&!full){$('#le').innerHTML=errs(['Para enviar, complete: '+stFaltas(p,m).join(', ')+'. Ou use “Salvar” para continuar depois.']);D.staffPC[m+'|'+pid]=r;stSync(p,m,null,'Atualizou a prestação da equipe','incompleta');return}
+  const l=stSync(p,m,(dev||env)&&full?'lancado':null,dev&&full?'Corrigiu e reenviou':env?'Lançou':'Atualizou a prestação da equipe',env?'Prestação enviada individualmente':full?'completa':'incompleta');
   reg('Equipe','Prestação de '+p.nome+' em '+mesNome(m)+' salva → lançamento '+l.id+' (líquido '+brl(l.valor)+')');
-  fechar();toast(dev&&full?'Corrigido e reenviado ao analista.':'Salvo. Lançamento '+l.id+' com o líquido de '+brl(l.valor)+'.');render()},
+  fechar();toast(dev&&full?'Corrigido e reenviado ao analista.':env?'Salvo e enviado ao analista (lançamento '+l.id+').':'Salvo. Lançamento '+l.id+' com o líquido de '+brl(l.valor)+'.');render()},
  'stp-recolher':id=>stRecForm(id,M.sp.m,'rec'),
  'stp-reabrir':id=>stRecForm(id,M.sp.m,'reab'),
  'st-recolher':()=>stRecForm('',stMesSel(),'rec'),
  'stp-recolher-ok':(id,t)=>{
   const mot=$('#srm').value.trim(),k=t.dataset.k,m=M.rm.m;if(!mot){$('#le').innerHTML=errs(['Informe o motivo.']);return}
   const ps=id?[D.equipe.find(x=>x.id===id)]:D.equipe.filter(p=>stAtiva(p,m));let n=0;
-  ps.forEach(p=>{const l=stLanc(p.id,m);if(!l)return;
+  const rs=!!t.dataset.r;ps.forEach(p=>{const l=rs?stRescL(p.id):stLanc(p.id,m);if(!l)return;
    if(k==='rec'&&stRecPode(l,m)){l.st='rascunho';lg(l,'Recolheu para correção',mot);n++}
    else if(k==='reab'&&stReabPode(l,m)){l.st='devolvido';l.parecer='Reaberto para correção: '+mot;lg(l,'Reabriu para correção',mot);n++}});
   reg('Equipe',(k==='rec'?'Prestação recolhida para correção':'Prestação aprovada reaberta para correção')+' em '+mesNome(m)+': '+ps.filter(Boolean).map(p=>p.nome).join(', ')+' — '+mot);
-  fechar();toast(n+(k==='rec'?' prestação(ões) recolhida(s). Corrija, salve e envie de novo.':' prestação reaberta para correção.'));render();if(id&&n&&stPode(D.equipe.find(x=>x.id===id),m))stpForm(id,m)},
- 'st-enviar':()=>{const m=stMesSel();let n=0;D.equipe.filter(p=>stAtiva(p,m)).forEach(p=>{const l=stLanc(p.id,m);if(l&&l.st==='rascunho'){l.st='lancado';lg(l,'Lançou','Prestação da equipe enviada');n++}});reg('Equipe','Prestação da equipe de '+mesNome(m)+' enviada ao analista ('+n+' pessoa(s))');toast('Enviada: '+n+' lançamento(s) em análise no orçamento.');render()},
+  fechar();toast(n+(k==='rec'?' prestação(ões) recolhida(s). Corrija, salve e envie de novo.':' prestação reaberta para correção.'));render();if(rs&&id&&n&&rsPode(D.equipe.find(x=>x.id===id)))stRescForm(id);else if(!rs&&id&&n&&stPode(D.equipe.find(x=>x.id===id),m))stpForm(id,m)},
+ 'st-enviar-um':id=>{const m=stMesSel(),p=D.equipe.find(x=>x.id===id),l=stLanc(id,m);if(!stEnvPode(p,m))return;l.st='lancado';lg(l,'Lançou','Prestação enviada individualmente');reg('Equipe','Prestação de '+p.nome+' em '+mesNome(m)+' enviada ao analista');toast(p.nome+': enviada ao analista.');render()},
+ 'st-enviar':()=>{const m=stMesSel();let n=0;D.equipe.filter(p=>stAtiva(p,m)).forEach(p=>{const l=stLanc(p.id,m);if(l&&l.st==='rascunho'&&stFull(p,m)){l.st='lancado';lg(l,'Lançou','Prestação da equipe enviada');n++}});reg('Equipe','Prestação da equipe de '+mesNome(m)+' enviada ao analista ('+n+' pessoa(s))');toast('Enviada: '+n+' lançamento(s) em análise no orçamento.');render()},
  'stp-aprovar':()=>{const {pid,m}=M.sp,l=stLanc(pid,m);l.st='aprovado';l.parecer=$('#spar').value.trim();lg(l,'Aprovou',l.parecer);reg('Equipe','Prestação de '+D.equipe.find(x=>x.id===pid).nome+' em '+mesNome(m)+' aprovada');fechar();toast('Aprovado.');render()},
  'stp-devolver':()=>{const t=$('#spar').value.trim();if(!t){$('#le').innerHTML=errs(['Escreva no parecer o que deve ser corrigido.']);return}const {pid,m}=M.sp,l=stLanc(pid,m);l.st='devolvido';l.parecer=t;lg(l,'Devolveu',t);reg('Equipe','Prestação de '+D.equipe.find(x=>x.id===pid).nome+' em '+mesNome(m)+' devolvida: '+t);fechar();toast('Devolvido para correção.');render()},
  'st-aprovar-todos':()=>{const m=stMesSel();let n=0;D.equipe.filter(p=>stAtiva(p,m)).forEach(p=>{const l=stLanc(p.id,m);if(l&&l.st==='lancado'){l.st='aprovado';lg(l,'Aprovou','Aprovação da equipe do mês');n++}});reg('Equipe','Prestação da equipe de '+mesNome(m)+': '+n+' aprovação(ões)');toast(n+' aprovado(s).');render()},

@@ -1,5 +1,5 @@
 /* ---------- ações ---------- */
-const STG={sdi:'sdt',sfi:'sft',fi:'ft',di:'dt',pcf:'pct',pdi:'pdt',pfi:'pff'};
+const STG={rsfi:'rst',sdi:'sdt',sfi:'sft',fi:'ft',di:'dt',pcf:'pct',pdi:'pdt',pfi:'pff'};
 function stageShow(t){const old=document.getElementById('stg-'+t.id);if(old)old.remove();if(!t.files.length)return;const nm=[...t.files].map(f=>esc(f.name)).join(', ');const d=document.createElement('div');d.id='stg-'+t.id;d.className='row';d.style.cssText='margin-top:6px;gap:6px;align-items:center';d.innerHTML='<span class="small muted" style="flex:1">📎 '+t.files.length+' arquivo(s) selecionado(s): '+nm+'. Confira a categoria e clique em Enviar.</span><button class="btn p" type="button" data-a="arq-enviar" data-id="'+t.id+'">Enviar</button><button class="btn" type="button" data-a="arq-cancel" data-id="'+t.id+'">Cancelar</button>';t.closest('.row').insertAdjacentElement('afterend',d)}
 function lancSalvar(modo){
  const o={v:$('#lv1').value,i:$('#li').value,tipo:$('#lt').value,data:$('#ld').value,desc:$('#ls').value.trim(),forn:$('#lf').value,valor:parseFloat($('#lv').value)||0,conta:contaDe(itemDe($('#li').value),verbaDe($('#lv1').value)),cc:ccDe(itemDe($('#li').value),verbaDe($('#lv1').value))};
