@@ -13,7 +13,7 @@ R=lambda pg:pg.evaluate("[...document.querySelectorAll('#mrres .rn')].map(x=>x.v
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1440,'height':1000})
     pg.on('pageerror',lambda e:errs.append('PAGEERR '+str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
-    pg.goto(HTML); entrar(pg,'coord')
+    pg.goto(HTML); entrar(pg,'adm')
     # catálogo: categoria Rescisão
     pg.click('[data-a=cat]'); pg.click('[data-a=cx][data-id=res]'); t=pg.inner_text('#app')
     ok('Termo de rescisão do convênio médico' in t and 'odontológico' in t and 'seguro de vida' in t and 'multa' in t,'categoria Rescisão com os itens padrão')

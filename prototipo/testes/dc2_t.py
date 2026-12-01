@@ -12,7 +12,7 @@ with sync_playwright() as p:
     print('padrão:',[(c.get_attribute('data-k'),c.is_checked()) for c in pg.locator('.idu').all()],[c.is_checked() for c in pg.locator('.ido').all()])
     pg.uncheck('.idu[data-k=foto]'); print('obrig foto desabilitado:',pg.locator('.idr',has_text='Foto').locator('.ido').is_disabled())
     pg.check('.idu[data-k=foto]')
-    pg.click('[data-a=idoc-add]'); pg.fill('.idn','Contrato de locação'); pg.locator('#idl .ido').check()
+    pg.click('[data-a=idoc-add]'); pg.fill('.idn','Contrato'); pg.locator('#idl .ido').check()
     pg.click('button[data-a=item-salvar]'); pg.fill('#md','Documentos do item'); pg.click('button[data-a=mud-ok]')
     print(pg.evaluate("JSON.stringify(itemDe('I3').docsReq)"))
     pg.evaluate("lancForm(null,'V2','I3')")

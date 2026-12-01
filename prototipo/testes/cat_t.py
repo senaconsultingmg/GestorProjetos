@@ -13,7 +13,7 @@ def confirma(pg):
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1360,'height':950})
     pg.on('pageerror',lambda e:errs.append('PAGEERR '+str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
-    pg.goto(HTML); entrar(pg,'coord'); pg.click('[data-a=abrir] >> nth=0'); pg.click('.tabs >> text=Orçamento')
+    pg.goto(HTML); entrar(pg,'adm'); pg.click('[data-a=abrir] >> nth=0'); pg.click('.tabs >> text=Orçamento')
     t=pg.inner_text('#app')
     ok('RUBRICA / CENTRO DE CUSTO' in t.upper() and '+ Rubrica de despesa' in t and '+ Centro de receita' in t,'novos nomes no orçamento')
     ok('3.3 · Mão de obra' in t,'rubrica com código na planilha')
@@ -61,5 +61,11 @@ with sync_playwright() as p:
     pg.click('[data-a=item-salvar]'); ok('não está no catálogo' in pg.inner_text('#le'),'gestor não cadastra componente novo')
     ok(not pg.evaluate("COMPCAT.some(c=>c.nome==='Bônus especial')"),'catálogo intacto')
     pg.screenshot(path=SHOTS+'/catalogo2.png')
+    # coordenador não vê o catálogo até o administrador dar a função
+    pg.keyboard.press('Escape'); pg.select_option('#role','coord'); ok(pg.locator('[data-a=cat]').count()==0,'coordenador não administra o catálogo por padrão')
+    ok(pg.evaluate("MODCAT.length")>0,'modelos continuam disponíveis para escolher')
+    pg.select_option('#role','adm'); pg.click('[data-a=acessos]'); pg.click('[data-a=ax][data-id=perfis]'); pg.click('[data-a=perfil-edit][data-id=coord]')
+    pg.check('input.pfn[value=catalogo_edit]'); pg.click('[data-a=perfil-salvar]')
+    pg.select_option('#role','coord'); ok(pg.locator('[data-a=cat]').count()==1,'administrador dá a função ao coordenador em Perfis')
     b.close()
 print('ERRS',errs)

@@ -25,7 +25,7 @@ const FUNC=[
 ['Abas que pode abrir',[['ver_resumo','Resumo'],['ver_cad','Cadastro'],['ver_plano','Plano de trabalho'],['ver_orc','Orçamento'],['ver_prest','Prestação de contas'],['ver_cal','Calendário'],['ver_alunos','Alunos'],['ver_acomp','Acompanhamento'],['ver_aud','Auditoria'],['ver_hist','Histórico'],['ver_pat','Patrimônio'],['ver_prov','Prestadores'],['ver_staff','Equipe (staff)']]],
 ['Administração',[['acessos_admin','Administra perfis e usuários (permissões)']]]];
 const VER=['ver_resumo','ver_cad','ver_plano','ver_orc','ver_prest','ver_cal','ver_alunos','ver_acomp','ver_aud','ver_hist','ver_pat','ver_prov','ver_staff'];
-const COORDF=VER.concat(['catalogo_edit','proj_gerir','cad_edit','ver_inativos','plano_edit','orc_edit','trava','lanc','rcb','rend_info','agenda','aluno_gerir','acomp_tudo','dados_prot','log_acesso','aud_resp','pc_edit','pat_edit','ver_valores','just_aprova','rel_emite','staff_gerir','staff_prest','staff_dados']);
+const COORDF=VER.concat(['proj_gerir','cad_edit','ver_inativos','plano_edit','orc_edit','trava','lanc','rcb','rend_info','agenda','aluno_gerir','acomp_tudo','dados_prot','log_acesso','aud_resp','pc_edit','pat_edit','ver_valores','just_aprova','rel_emite','staff_gerir','staff_prest','staff_dados']);
 const PERFIS=[
 {id:'coord',nome:'Coordenador de Projetos',funcs:COORDF},
 {id:'gestor',nome:'Gestor do contrato',funcs:VER.concat(['plano_edit','rem_aprova','just_aprova','lanc','rcb','agenda','aluno_gerir','aud_resp','pc_edit','pat_edit','dados_prot','ver_valores','rel_emite','staff_gerir','staff_dados'])},
@@ -37,7 +37,7 @@ const PERFIS=[
 {id:'ped',nome:'Pedagoga',funcs:['ver_plano','ver_cal','ver_alunos','ver_acomp','acomp_ped']},
 {id:'fin',nome:'Financeiro',funcs:['ver_orc','ver_hist','rend_info','ver_valores']},
 {id:'dir',nome:'Diretoria',funcs:['ver_staff','ver_resumo','ver_cad','ver_plano','ver_orc','ver_prest','ver_cal','ver_aud','ver_hist','ver_pat','ver_inativos','ver_valores','rel_emite']},
-{id:'adm',nome:'Administrador',funcs:COORDF.concat(['acessos_admin'])}];
+{id:'adm',nome:'Administrador',funcs:COORDF.concat(['acessos_admin','catalogo_edit'])}];
 const USUARIOS=Object.keys(ROLES).map(r=>({id:r,nome:ROLES[r][0],email:ROLES[r][0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ /g,'.')+'@instituto.org.br',perfil:r,projetos:'todos',ativo:true}));
 const ACLOG=[];
 /* catálogos da empresa (valem para todos os projetos) */

@@ -1,5 +1,5 @@
 /* ---------- catálogos da empresa ----------
-   Valem para todos os projetos. Só quem tem a função catalogo_edit (coordenador e administrador) inclui ou altera.
+   Valem para todos os projetos. Só quem tem a função catalogo_edit (inicialmente só o administrador; pode ser dada a outros perfis) inclui ou altera.
    O centro de custo guarda uma CÓPIA do que escolheu: mudar o catálogo depois não altera itens nem prestações já feitos.
    Nada é apagado: o que não se usa mais é inativado e some das sugestões. */
 const nrm=s=>String(s||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ');
@@ -7,7 +7,7 @@ const docCat=n=>DOCCAT.find(d=>nrm(d.nome)===nrm(n));
 const compCat=n=>COMPCAT.find(c=>c.tipo!=='res'&&nrm(c.nome)===nrm(n));
 const CATP={c:[],d:[]};
 const catIni=()=>{CATP.c=[];CATP.d=[]};
-const catMsg=n=>'“'+n+'” não está no catálogo da empresa. Escolha um da lista; só o coordenador e o administrador cadastram novos.';
+const catMsg=n=>'“'+n+'” não está no catálogo da empresa. Escolha um da lista; só quem tem a função de catálogo (inicialmente o administrador) cadastra novos.';
 function catDoc(nome,er){
  nome=String(nome||'').trim();if(!nome)return null;
  const x=docCat(nome);if(x)return x;
@@ -77,7 +77,7 @@ function vCatalogo(){
   DOCCAT.map(x=>{const fixo=DOCPAD.some(p=>p.k===x.id);return'<tr'+(x.ativo===false?' style="opacity:.6"':'')+'><td><b>'+esc(x.nome)+'</b>'+(fixo?' <span class="small muted">(padrão dos lançamentos)</span>':'')+'</td><td>'+sit(x)+'</td><td style="white-space:nowrap"><button class="btn sm" data-a="cat-doc-edit" data-id="'+x.id+'">Renomear</button> '+tog('d',x,fixo)+'</td></tr>'}).join('')+'</tbody></table></div>';
  else c='<h3 style="margin:0">Modelos de cargo</h3><p class="muted small">Um modelo guarda um cargo completo (contrato, carga horária, salário, encargos, benefícios e documentos). Para criar, monte o cargo em um centro de custo de mão de obra e use “Salvar como modelo”.</p>'+(MODCAT.length?'<div class="tw"><table><thead><tr><th>Modelo</th><th>Cargo</th><th>Contrato</th><th>Carga horária</th><th class="n">Custo / pessoa</th><th>Componentes</th><th>Rescisão</th><th>Situação</th><th></th></tr></thead><tbody>'+
   MODCAT.map(m=>'<tr'+(m.ativo===false?' style="opacity:.6"':'')+'><td><b>'+esc(m.nome)+'</b></td><td>'+esc(m.mo.cargo)+'</td><td>'+esc(m.mo.regime)+'</td><td class="small">'+(chTxt(m.mo)||'—')+'</td><td class="n">'+brl(custoUnit(m.mo))+'</td><td class="small">'+m.mo.comp.map(x=>esc(x.nome)).join(', ')+'</td><td class="small">'+((m.mo.resc||[]).length)+' item(ns)</td><td>'+sit(m)+'</td><td>'+tog('m',m)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="alert info">Nenhum modelo ainda.</div>');
- return'<div class="crumbs"><button class="crumb" data-a="lista">Projetos</button> / Catálogos da empresa</div><h1>Catálogos da empresa</h1><p class="muted small" style="margin-top:0">Valem para todos os projetos. Só o coordenador e o administrador incluem e alteram. Cada centro de custo guarda uma cópia do que usou: mudanças aqui valem para os próximos cadastros e não alteram o que já foi feito.</p><div class="row" style="margin-bottom:10px">'+tb+'</div><div class="card">'+c+'</div>';
+ return'<div class="crumbs"><button class="crumb" data-a="lista">Projetos</button> / Catálogos da empresa</div><h1>Catálogos da empresa</h1><p class="muted small" style="margin-top:0">Valem para todos os projetos. Inicialmente só o administrador inclui e altera; outros perfis podem receber a função em Acessos → Perfis e funções. Cada centro de custo guarda uma cópia do que usou: mudanças aqui valem para os próximos cadastros e não alteram o que já foi feito.</p><div class="row" style="margin-bottom:10px">'+tb+'</div><div class="card">'+c+'</div>';
 }
 function compCatForm(id){
  const x=id?COMPCAT.find(c=>c.id===id):{tipo:'enc',nome:'',pct:false,valor:'',prest:true,doc:'',obrig:true};

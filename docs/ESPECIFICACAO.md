@@ -80,7 +80,7 @@ O acesso é definido por **funções**. O administrador cria um perfil (cargo), 
 | Projetos | `ver_inativos` | Ver projetos inativos |
 | Plano e orçamento | `plano_edit` | Criar ações e metas |
 | Plano e orçamento | `orc_edit` | Criar rubricas de despesa, centros de custo, rubricas de receita e centros de receita; bloquear centros de custo |
-| Plano e orçamento | `catalogo_edit` | Incluir e alterar os catálogos da empresa (componentes de mão de obra, documentos comprobatórios, modelos de cargo). Só coordenador e administrador |
+| Plano e orçamento | `catalogo_edit` | Incluir e alterar os catálogos da empresa (componentes de mão de obra, rescisão, documentos comprobatórios, modelos de cargo). Inicialmente só o administrador; pode ser dada a outros perfis em Perfis e funções |
 | Plano e orçamento | `rem_aprova` | Aprovar remanejamento entre rubricas |
 | Plano e orçamento | `trava` | Travar e destravar meses |
 | Plano e orçamento | `ver_valores` | Ver valores |
@@ -144,7 +144,7 @@ Cada módulo abaixo corresponde a uma aba do protótipo. As regras são as valid
 
 ### 4.3a Catálogos da empresa
 
-Valem para a empresa inteira (todos os projetos). Ficam em **Administração → Catálogos da empresa**; só quem tem `catalogo_edit` (coordenador e administrador) inclui e altera.
+Valem para a empresa inteira (todos os projetos). Ficam em **Administração → Catálogos da empresa**; só quem tem `catalogo_edit` inclui e altera: inicialmente o administrador, que pode dar a função a outros perfis (ex.: coordenador) em Acessos → Perfis e funções.
 
 - **Documentos comprobatórios:** lista única usada nos documentos exigidos dos centros de custo, nos componentes de mão de obra e na categoria do arquivo ao anexar. Já vem com Nota fiscal / recibo, Comprovante de pagamento, Foto (padrão dos lançamentos, não podem ser inativados), Holerite, Guia do FGTS Digital, DARF da DCTFWeb (INSS), Folha de ponto, RPA, Nota fiscal de serviço, comprovantes de vale-transporte e vale-refeição, boleto do plano de saúde, relatório de atividades, contrato e aviso/recibo de férias.
 - **Componentes de mão de obra:** encargos e benefícios com tipo, nome, cálculo padrão (valor fixo ou % do salário), se presta contas, documento que comprova e se é obrigatório. Já vem com INSS patronal, FGTS, RAT/FAP, Terceiros, provisões de 13º e de férias + 1/3, vale-transporte, vale-refeição/alimentação e plano de saúde (percentuais editáveis).
