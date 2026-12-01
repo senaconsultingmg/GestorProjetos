@@ -31,6 +31,7 @@ prototipo/
   construir.sh            junta a fonte e confere a sintaxe
   testar.sh               constrói e roda todos os testes; sai com erro se algum falhar
   testes/                 testes de navegador (Playwright, Python); _base.py resolve os caminhos
+  exportacao/             planilha de exportação de exemplo (layout v0.1, para crítica) e gerar.sh que a refaz
 ```
 
 ## Pilha alvo
