@@ -7,7 +7,9 @@
 const SIT={trab:['Trabalhando','ok'],ferias:['Férias','info'],afast:['Afastado (atestado)','warn'],inss:['Afastado pelo INSS','bad'],lic:['Licença (maternidade, paternidade etc.)','warn'],outro:['Outra situação','']};
 const SITDOC={ferias:'aviso / recibo de férias',afast:'atestado médico',inss:'comunicação do INSS',lic:'documento da licença',outro:'documento que comprova'};
 const VINC=['CLT','Diarista','PJ','Autônomo (RPA)','Bolsista','Estagiário','Outro'];
-const CTIPO={sal:'Salário',enc:'Encargo',ben:'Benefício',doc:'Documento'};
+const CTIPO={sal:'Salário',enc:'Encargo',ben:'Benefício',doc:'Documento',res:'Rescisão'};
+const APLICA={todos:'Todos os contratos',clt:'CLT',outros:'Demais contratos (PJ, autônomo, bolsa…)'};
+const resRow=c=>'<tr class="rrow" data-id="'+c.id+'"><td><input class="rn" list="docl" value="'+esc(c.nome||'')+'" placeholder="Escolha do catálogo ou digite" style="min-width:260px"><div class="mnv small"></div></td><td style="text-align:center"><input type="checkbox" class="rob"'+(c.obrig?' checked':'')+' aria-label="Obrigatório"></td><td><button class="crumb" data-a="mo-res-rm" aria-label="Remover">×</button></td></tr>';
 const PDOCT=['Documento de identidade / CPF','Comprovante de endereço','Comprovante de escolaridade','Contrato / CTPS','Certificados e registros profissionais','Outro'];
 const STM={aberta:['Em preparação',''],em_analise:['Em análise','warn'],aprovada:['Aprovada','ok'],devolvida:['Devolvida','bad']};
 const MODOCS=()=>[{k:'hol',nome:'Comprovantes da equipe (tela Equipe)',obrig:true}];
@@ -136,6 +138,7 @@ function moCampos(it){
  '<div id="mow" style="display:none;border:1px solid var(--line);border-radius:10px;padding:4px 12px 10px;margin-top:4px">'+modCampo()+'<div class="row"><div style="flex:2;min-width:180px"><label class="f" for="mc">Cargo / função</label><input id="mc" value="'+esc(x.cargo)+'" placeholder="Ex.: Instrutor(a) de futebol"></div><div style="flex:1;min-width:80px"><label class="f" for="mq">Quantidade</label><input id="mq" type="number" min="1" step="1" value="'+x.qtd+'"></div><div style="flex:1;min-width:140px"><label class="f" for="mr">Tipo de contrato</label><select id="mr">'+VINC.map(v=>'<option'+(v===x.regime?' selected':'')+'>'+v+'</option>').join('')+'</select></div></div>'+
  '<div class="row"><div style="flex:1;min-width:110px"><label class="f" for="mhd">Carga horária diária (h)</label><input id="mhd" type="number" min="0" step="0.5" value="'+(x.hd||'')+'"></div><div style="flex:1;min-width:110px"><label class="f" for="mhs">Semanal (h)</label><input id="mhs" type="number" min="0" step="0.5" value="'+(x.hs||'')+'"></div><div style="flex:1;min-width:110px"><label class="f" for="mhm">Mensal (h)</label><input id="mhm" type="number" min="0" step="0.5" value="'+(x.hm||'')+'"></div></div>'+
  '<label class="f">Salário, encargos, benefícios e documentos da prestação mensal</label><div class="tw"><table style="font-size:13px"><thead><tr><th>Tipo</th><th>Nome</th><th>Valor mensal (R$ ou %)</th><th title="Prestar contas mensalmente">Presta contas?</th><th>Documento a anexar</th><th>Obrigatório</th><th></th></tr></thead><tbody id="mrows">'+x.comp.map(moRow).join('')+'</tbody></table></div><button class="btn sm" data-a="mo-add" style="margin-top:4px">+ Encargo, benefício ou documento</button><div class="small muted" style="margin-top:4px">Marque “Presta contas?” quando o valor precisa ser demonstrado todo mês e informe o documento que comprova. Use o tipo <b>Documento</b> para exigências sem valor (ex.: folha de ponto, relatório de atividades). Encargos podem ser % do salário. Os nomes e documentos vêm dos <b>catálogos da empresa</b>: escolha da lista'+(has('catalogo_edit')?' ou digite um novo, que entra no catálogo ao salvar':'')+'.</div>'+
+ '<label class="f">Prestação de contas da rescisão <span class="muted small" style="font-weight:400">(só aparece se a pessoa for desligada)</span></label><div class="tw"><table style="font-size:13px"><thead><tr><th>Documento</th><th>Obrigatório</th><th></th></tr></thead><tbody id="mrres"'+(x.resc?' data-tocado="1"':'')+'>'+(x.resc||resPadrao(x.regime)).map(resRow).join('')+'</tbody></table></div><div class="row" style="margin-top:4px"><button class="btn sm" data-a="mo-res-add">+ Item de rescisão</button><button class="btn sm" data-a="mo-res-pad">Usar o padrão do catálogo para o contrato</button></div><div class="small muted" style="margin-top:4px">Vem do modelo de cargo ou da categoria <b>Rescisão</b> do catálogo, conforme o tipo de contrato. Acrescente ou retire o que este cargo exige (ex.: termos de rescisão de convênio médico, odontológico ou seguro).</div>'+
  '<label class="f" for="mfu">Funções / atribuições</label><textarea id="mfu" rows="2">'+esc(x.func)+'</textarea>'+
  '<label class="f">Ações do plano de trabalho que este cargo realiza</label><div>'+(D.acoes.map(a=>'<label class="chk" style="border:0;padding:2px 0"><input type="checkbox" class="mac" value="'+a.id+'"'+((x.acoes||[]).includes(a.id)?' checked':'')+'> '+esc(a.nome)+'</label>').join('')||'<span class="small muted">Nenhuma ação no plano.</span>')+'</div>'+
  '<label class="f" for="mobs">Observações</label><textarea id="mobs" rows="2" placeholder="Formação exigida, atribuições específicas…">'+esc(x.obs)+'</textarea><div id="mcalc" class="small" style="margin-top:6px"></div>'+modSalvarCampo()+'</div>';
@@ -149,6 +152,12 @@ function moLerRows(er){
   const row={id:tr.dataset.id||('c'+Date.now()%100000+'_'+ix),tipo:t,nome:nm,valor:doc?0:(v||0),pct,prest,doc:dc,obrig:ob};catComp(row,er);o.push(row)});
  return o;
 }
+function resLer(er){
+ const o=[],vis=new Set();document.querySelectorAll('#mrres .rrow').forEach((tr,i)=>{const n=tr.querySelector('.rn').value.trim();if(!n)return;const k=nrm(n);if(vis.has(k)){er.push('Item de rescisão repetido: “'+n+'”.');return}vis.add(k);
+  const c={id:tr.dataset.id||('r'+Date.now()%100000+'_'+i),tipo:'res',nome:n,obrig:tr.querySelector('.rob').checked};catComp(c,er);o.push({id:c.id,nome:c.nome,obrig:c.obrig})});
+ return o;
+}
+function resPreenche(lst){const tb=$('#mrres');if(!tb)return;tb.innerHTML=lst.map(resRow).join('');catMarca()}
 function moCalc(){
  const on=$('#imo')&&$('#imo').checked;if(!$('#mow'))return false;
  $('#mow').style.display=on?'':'none';const cw=$('#icw');if(cw)cw.style.display=on?'none':'';
@@ -166,8 +175,8 @@ function moLer(er,id){
  const c=$('#mc').value.trim(),q=parseInt($('#mq').value,10);
  if(!c)er.push('Informe o cargo / função do centro de custo de mão de obra.');if(!(q>=1))er.push('Informe a quantidade (1 ou mais).');
  if(id&&q<stOcupI(id))er.push('Há '+stOcupI(id)+' pessoa(s) ativa(s) neste cargo: registre desligamentos antes de reduzir a quantidade para '+q+'.');
- const comp=moLerRows(er);
- return{cargo:c,qtd:q,regime:$('#mr').value,hd:parseFloat($('#mhd').value)||'',hs:parseFloat($('#mhs').value)||'',hm:parseFloat($('#mhm').value)||'',comp,func:$('#mfu').value.trim(),acoes:[...document.querySelectorAll('.mac:checked')].map(x=>x.value),obs:$('#mobs').value.trim()};
+ const comp=moLerRows(er),resc=resLer(er);
+ return{resc,cargo:c,qtd:q,regime:$('#mr').value,hd:parseFloat($('#mhd').value)||'',hs:parseFloat($('#mhs').value)||'',hm:parseFloat($('#mhm').value)||'',comp,func:$('#mfu').value.trim(),acoes:[...document.querySelectorAll('.mac:checked')].map(x=>x.value),obs:$('#mobs').value.trim()};
 }
 
 /* ---------- pessoa: cadastro e documentos pessoais (protegidos) ---------- */
@@ -288,6 +297,9 @@ const STAFF_ACT={
  'st-aprovar-todos':()=>{const m=stMesSel();let n=0;D.equipe.filter(p=>stAtiva(p,m)).forEach(p=>{const l=stLanc(p.id,m);if(l&&l.st==='lancado'){l.st='aprovado';lg(l,'Aprovou','Aprovação da equipe do mês');n++}});reg('Equipe','Prestação da equipe de '+mesNome(m)+': '+n+' aprovação(ões)');toast(n+' aprovado(s).');render()},
  'mo-add':()=>{$('#mrows').insertAdjacentHTML('beforeend',moRow({id:'c'+Date.now()%100000,tipo:'enc',nome:'',valor:'',prest:true,doc:'',obrig:true}));itemForm.calc()},
  'mo-rm':(id,t)=>{t.closest('tr').remove();itemForm.calc()},
+ 'mo-res-add':()=>{$('#mrres').insertAdjacentHTML('beforeend',resRow({id:'r'+Date.now()%100000,nome:'',obrig:true}));$('#mrres').dataset.tocado='1';$('#mrres .rrow:last-child .rn').focus()},
+ 'mo-res-rm':(id,t)=>{t.closest('tr').remove();$('#mrres').dataset.tocado='1'},
+ 'mo-res-pad':()=>{resPreenche(resPadrao($('#mr').value));$('#mrres').dataset.tocado='1';toast('Itens de rescisão do catálogo para o contrato '+$('#mr').value+'.')},
  'lanc':id=>{const l=D.lanc.find(x=>x.id===id);if(!l||!l.orig)return'pass';fechar();stpForm(l.orig.pid,l.orig.m)},
  'lanc-edit':id=>{const l=D.lanc.find(x=>x.id===id);if(!l||!l.orig)return'pass';fechar();stpForm(l.orig.pid,l.orig.m)},
  'mais':(id,t)=>{const i=itemDe(id);if(!i||!i.mo)return'pass';fechar();S.mes=t.dataset.m;S.tab='staff';S.orcFull=false;render();window.scrollTo(0,0);toast('Mão de obra: preste contas de cada pessoa na Equipe; o lançamento é gerado com o salário líquido.')},

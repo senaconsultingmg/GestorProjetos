@@ -213,15 +213,18 @@ const PERFIS=[
 const USUARIOS=Object.keys(ROLES).map(r=>({id:r,nome:ROLES[r][0],email:ROLES[r][0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ /g,'.')+'@instituto.org.br',perfil:r,projetos:'todos',ativo:true}));
 const ACLOG=[];
 /* catálogos da empresa (valem para todos os projetos) */
-const DOCCAT=[['nf','Nota fiscal / recibo'],['comp','Comprovante de pagamento'],['foto','Foto'],['dc_hol','Holerite / recibo de pagamento'],['dc_fgts','Guia do FGTS Digital'],['dc_darf','DARF da DCTFWeb (INSS)'],['dc_ponto','Folha de ponto / frequência'],['dc_rpa','RPA (recibo de pagamento a autônomo)'],['dc_nfs','Nota fiscal de serviço'],['dc_vt','Comprovante de vale-transporte'],['dc_va','Comprovante de vale-refeição / alimentação'],['dc_saude','Boleto do plano de saúde'],['dc_rel','Relatório de atividades'],['dc_ctr','Contrato'],['dc_ferias','Aviso e recibo de férias'],['rs_trct','TRCT (termo de rescisão do contrato de trabalho)'],['rs_comp','Comprovante de pagamento da rescisão'],['rs_fgts','Guia do FGTS rescisório (FGTS Digital)'],['rs_aso','ASO demissional (exame médico)'],['rs_aviso','Aviso prévio / pedido de demissão'],['rs_distrato','Distrato / termo de encerramento do contrato']].map(x=>({id:x[0],nome:x[1],ativo:true}));
+const DOCCAT=[['nf','Nota fiscal / recibo'],['comp','Comprovante de pagamento'],['foto','Foto'],['dc_hol','Holerite / recibo de pagamento'],['dc_fgts','Guia do FGTS Digital'],['dc_darf','DARF da DCTFWeb (INSS)'],['dc_ponto','Folha de ponto / frequência'],['dc_rpa','RPA (recibo de pagamento a autônomo)'],['dc_nfs','Nota fiscal de serviço'],['dc_vt','Comprovante de vale-transporte'],['dc_va','Comprovante de vale-refeição / alimentação'],['dc_saude','Boleto do plano de saúde'],['dc_rel','Relatório de atividades'],['dc_ctr','Contrato'],['dc_ferias','Aviso e recibo de férias'],['rs_trct','TRCT (termo de rescisão do contrato de trabalho)'],['rs_comp','Comprovante de pagamento da rescisão'],['rs_fgts','Comprovante de depósito do FGTS rescisório e multa (FGTS Digital)'],['rs_aso','ASO demissional (exame médico)'],['rs_aviso','Aviso prévio (comprovante do indenizado ou do trabalhado) / pedido de demissão'],['rs_med','Termo de rescisão do convênio médico'],['rs_odo','Termo de rescisão do convênio odontológico'],['rs_seg','Termo de rescisão do seguro de vida'],['rs_distrato','Distrato / termo de encerramento do contrato']].map(x=>({id:x[0],nome:x[1],ativo:true}));
 const COMPCAT=[
  ['enc','INSS patronal',true,20,true,'DARF da DCTFWeb (INSS)',true],['enc','FGTS',true,8,true,'Guia do FGTS Digital',true],['enc','RAT / FAP',true,2,false,'',false],['enc','Terceiros (Sistema S)',true,5.8,false,'',false],
  ['enc','Provisão de 13º salário',true,8.33,false,'',false],['enc','Provisão de férias + 1/3',true,11.11,false,'',false],
  ['ben','Vale-transporte',false,'',true,'Comprovante de vale-transporte',true],['ben','Vale-refeição / alimentação',false,'',true,'Comprovante de vale-refeição / alimentação',true],['ben','Plano de saúde',false,'',true,'Boleto do plano de saúde',false]
 ].map((x,i)=>({id:'CP'+(i+1),tipo:x[0],nome:x[1],pct:x[2],valor:x[3],prest:x[4],doc:x[5],obrig:x[6],ativo:true}));
+/* categoria Rescisão: documentos da prestação de contas do desligamento; aplica = todos | clt | outros (demais contratos) */
+[['rs_trct','clt',1],['rs_comp','todos',1],['rs_fgts','clt',1],['rs_aso','clt',1],['rs_aviso','clt',0],['rs_med','clt',0],['rs_odo','clt',0],['rs_seg','clt',0],['rs_distrato','outros',1]].forEach(x=>{const d=DOCCAT.find(y=>y.id===x[0]);COMPCAT.push({id:x[0],tipo:'res',nome:d.nome,doc:d.nome,aplica:x[1],obrig:!!x[2],prest:true,pct:false,valor:'',ativo:true})});
+const resPadrao=reg=>COMPCAT.filter(c=>c.tipo==='res'&&c.ativo!==false&&(c.aplica==='todos'||(c.aplica==='clt')===(reg==='CLT'))).map(c=>({id:c.id,nome:c.nome,obrig:c.obrig}));
 const MODCAT=[
- {id:'MD1',nome:'Professor(a) CLT 40h',ativo:true,mo:{cargo:'Professor(a)',regime:'CLT',hd:8,hs:40,hm:200,func:'Planeja e ministra as aulas, registra presença e avaliações.',obs:'',comp:[{id:'sal',tipo:'sal',nome:'Salário',valor:3000,prest:true,doc:'Holerite / recibo de pagamento',obrig:true},{id:'m1',tipo:'enc',nome:'INSS patronal',valor:20,pct:true,prest:true,doc:'DARF da DCTFWeb (INSS)',obrig:true},{id:'m2',tipo:'enc',nome:'FGTS',valor:8,pct:true,prest:true,doc:'Guia do FGTS Digital',obrig:true},{id:'m3',tipo:'ben',nome:'Vale-transporte',valor:220,prest:true,doc:'Comprovante de vale-transporte',obrig:true},{id:'m4',tipo:'ben',nome:'Vale-refeição / alimentação',valor:600,prest:true,doc:'Comprovante de vale-refeição / alimentação',obrig:true},{id:'m5',tipo:'doc',nome:'Folha de ponto / frequência',valor:0,prest:true,doc:'Folha de ponto / frequência',obrig:true}]}},
- {id:'MD2',nome:'Instrutor(a) PJ 12h',ativo:true,mo:{cargo:'Instrutor(a)',regime:'PJ',hd:4,hs:12,hm:48,func:'Conduz as atividades práticas da turma.',obs:'',comp:[{id:'sal',tipo:'sal',nome:'Salário',valor:1500,prest:true,doc:'Nota fiscal de serviço',obrig:true},{id:'m1',tipo:'doc',nome:'Relatório de atividades',valor:0,prest:true,doc:'Relatório de atividades',obrig:true}]}}];
+ {id:'MD1',nome:'Professor(a) CLT 40h',ativo:true,mo:{cargo:'Professor(a)',regime:'CLT',hd:8,hs:40,hm:200,func:'Planeja e ministra as aulas, registra presença e avaliações.',obs:'',comp:[{id:'sal',tipo:'sal',nome:'Salário',valor:3000,prest:true,doc:'Holerite / recibo de pagamento',obrig:true},{id:'m1',tipo:'enc',nome:'INSS patronal',valor:20,pct:true,prest:true,doc:'DARF da DCTFWeb (INSS)',obrig:true},{id:'m2',tipo:'enc',nome:'FGTS',valor:8,pct:true,prest:true,doc:'Guia do FGTS Digital',obrig:true},{id:'m3',tipo:'ben',nome:'Vale-transporte',valor:220,prest:true,doc:'Comprovante de vale-transporte',obrig:true},{id:'m4',tipo:'ben',nome:'Vale-refeição / alimentação',valor:600,prest:true,doc:'Comprovante de vale-refeição / alimentação',obrig:true},{id:'m5',tipo:'doc',nome:'Folha de ponto / frequência',valor:0,prest:true,doc:'Folha de ponto / frequência',obrig:true}],resc:resPadrao('CLT')}},
+ {id:'MD2',nome:'Instrutor(a) PJ 12h',ativo:true,mo:{cargo:'Instrutor(a)',regime:'PJ',hd:4,hs:12,hm:48,func:'Conduz as atividades práticas da turma.',obs:'',comp:[{id:'sal',tipo:'sal',nome:'Salário',valor:1500,prest:true,doc:'Nota fiscal de serviço',obrig:true},{id:'m1',tipo:'doc',nome:'Relatório de atividades',valor:0,prest:true,doc:'Relatório de atividades',obrig:true}],resc:resPadrao('PJ')}}];
 const DEST_TIPOS={storage:{nome:'Armazenamento do sistema (Supabase Storage)',campos:[['url','URL do projeto','https://seu-projeto.supabase.co',1],['bucket','Nome do bucket','projetos-parcerias',1],['segredo','Chave de serviço (guardada só no servidor)','',1,'password']]},
  drive:{nome:'Google Drive (Workspace da empresa)',campos:[['pastaId','ID da pasta raiz ou da unidade compartilhada','1AbC…',1],['conta','E-mail da conta de serviço','arquivos@empresa.com.br',1],['grupo','Grupo do Workspace que recebe acesso (opcional)','projetos@empresa.com.br',0],['acesso','Quem controla o acesso','',1,'select',[['drive','O Google Drive (pastas compartilhadas com os usuários)'],['sistema','O sistema (o servidor entrega o arquivo conforme o perfil)']]]]},
  bucket:{nome:'Bucket S3 compatível (S3, R2, Backblaze…)',campos:[['endpoint','Endereço (endpoint)','https://s3.exemplo.com',1],['regiao','Região','sa-east-1',0],['bucket','Nome do bucket','',1],['chaveId','Chave de acesso (ID)','',1],['segredo','Chave secreta (guardada só no servidor)','',1,'password'],['prefixo','Prefixo (opcional)','projetos/',0]]}};
@@ -1155,7 +1158,9 @@ function ftSync(i,v){const s=$('#ft');if(!s)return;const ds=docsItem(i.id,v&&v.i
 const SIT={trab:['Trabalhando','ok'],ferias:['Férias','info'],afast:['Afastado (atestado)','warn'],inss:['Afastado pelo INSS','bad'],lic:['Licença (maternidade, paternidade etc.)','warn'],outro:['Outra situação','']};
 const SITDOC={ferias:'aviso / recibo de férias',afast:'atestado médico',inss:'comunicação do INSS',lic:'documento da licença',outro:'documento que comprova'};
 const VINC=['CLT','Diarista','PJ','Autônomo (RPA)','Bolsista','Estagiário','Outro'];
-const CTIPO={sal:'Salário',enc:'Encargo',ben:'Benefício',doc:'Documento'};
+const CTIPO={sal:'Salário',enc:'Encargo',ben:'Benefício',doc:'Documento',res:'Rescisão'};
+const APLICA={todos:'Todos os contratos',clt:'CLT',outros:'Demais contratos (PJ, autônomo, bolsa…)'};
+const resRow=c=>'<tr class="rrow" data-id="'+c.id+'"><td><input class="rn" list="docl" value="'+esc(c.nome||'')+'" placeholder="Escolha do catálogo ou digite" style="min-width:260px"><div class="mnv small"></div></td><td style="text-align:center"><input type="checkbox" class="rob"'+(c.obrig?' checked':'')+' aria-label="Obrigatório"></td><td><button class="crumb" data-a="mo-res-rm" aria-label="Remover">×</button></td></tr>';
 const PDOCT=['Documento de identidade / CPF','Comprovante de endereço','Comprovante de escolaridade','Contrato / CTPS','Certificados e registros profissionais','Outro'];
 const STM={aberta:['Em preparação',''],em_analise:['Em análise','warn'],aprovada:['Aprovada','ok'],devolvida:['Devolvida','bad']};
 const MODOCS=()=>[{k:'hol',nome:'Comprovantes da equipe (tela Equipe)',obrig:true}];
@@ -1284,6 +1289,7 @@ function moCampos(it){
  '<div id="mow" style="display:none;border:1px solid var(--line);border-radius:10px;padding:4px 12px 10px;margin-top:4px">'+modCampo()+'<div class="row"><div style="flex:2;min-width:180px"><label class="f" for="mc">Cargo / função</label><input id="mc" value="'+esc(x.cargo)+'" placeholder="Ex.: Instrutor(a) de futebol"></div><div style="flex:1;min-width:80px"><label class="f" for="mq">Quantidade</label><input id="mq" type="number" min="1" step="1" value="'+x.qtd+'"></div><div style="flex:1;min-width:140px"><label class="f" for="mr">Tipo de contrato</label><select id="mr">'+VINC.map(v=>'<option'+(v===x.regime?' selected':'')+'>'+v+'</option>').join('')+'</select></div></div>'+
  '<div class="row"><div style="flex:1;min-width:110px"><label class="f" for="mhd">Carga horária diária (h)</label><input id="mhd" type="number" min="0" step="0.5" value="'+(x.hd||'')+'"></div><div style="flex:1;min-width:110px"><label class="f" for="mhs">Semanal (h)</label><input id="mhs" type="number" min="0" step="0.5" value="'+(x.hs||'')+'"></div><div style="flex:1;min-width:110px"><label class="f" for="mhm">Mensal (h)</label><input id="mhm" type="number" min="0" step="0.5" value="'+(x.hm||'')+'"></div></div>'+
  '<label class="f">Salário, encargos, benefícios e documentos da prestação mensal</label><div class="tw"><table style="font-size:13px"><thead><tr><th>Tipo</th><th>Nome</th><th>Valor mensal (R$ ou %)</th><th title="Prestar contas mensalmente">Presta contas?</th><th>Documento a anexar</th><th>Obrigatório</th><th></th></tr></thead><tbody id="mrows">'+x.comp.map(moRow).join('')+'</tbody></table></div><button class="btn sm" data-a="mo-add" style="margin-top:4px">+ Encargo, benefício ou documento</button><div class="small muted" style="margin-top:4px">Marque “Presta contas?” quando o valor precisa ser demonstrado todo mês e informe o documento que comprova. Use o tipo <b>Documento</b> para exigências sem valor (ex.: folha de ponto, relatório de atividades). Encargos podem ser % do salário. Os nomes e documentos vêm dos <b>catálogos da empresa</b>: escolha da lista'+(has('catalogo_edit')?' ou digite um novo, que entra no catálogo ao salvar':'')+'.</div>'+
+ '<label class="f">Prestação de contas da rescisão <span class="muted small" style="font-weight:400">(só aparece se a pessoa for desligada)</span></label><div class="tw"><table style="font-size:13px"><thead><tr><th>Documento</th><th>Obrigatório</th><th></th></tr></thead><tbody id="mrres"'+(x.resc?' data-tocado="1"':'')+'>'+(x.resc||resPadrao(x.regime)).map(resRow).join('')+'</tbody></table></div><div class="row" style="margin-top:4px"><button class="btn sm" data-a="mo-res-add">+ Item de rescisão</button><button class="btn sm" data-a="mo-res-pad">Usar o padrão do catálogo para o contrato</button></div><div class="small muted" style="margin-top:4px">Vem do modelo de cargo ou da categoria <b>Rescisão</b> do catálogo, conforme o tipo de contrato. Acrescente ou retire o que este cargo exige (ex.: termos de rescisão de convênio médico, odontológico ou seguro).</div>'+
  '<label class="f" for="mfu">Funções / atribuições</label><textarea id="mfu" rows="2">'+esc(x.func)+'</textarea>'+
  '<label class="f">Ações do plano de trabalho que este cargo realiza</label><div>'+(D.acoes.map(a=>'<label class="chk" style="border:0;padding:2px 0"><input type="checkbox" class="mac" value="'+a.id+'"'+((x.acoes||[]).includes(a.id)?' checked':'')+'> '+esc(a.nome)+'</label>').join('')||'<span class="small muted">Nenhuma ação no plano.</span>')+'</div>'+
  '<label class="f" for="mobs">Observações</label><textarea id="mobs" rows="2" placeholder="Formação exigida, atribuições específicas…">'+esc(x.obs)+'</textarea><div id="mcalc" class="small" style="margin-top:6px"></div>'+modSalvarCampo()+'</div>';
@@ -1297,6 +1303,12 @@ function moLerRows(er){
   const row={id:tr.dataset.id||('c'+Date.now()%100000+'_'+ix),tipo:t,nome:nm,valor:doc?0:(v||0),pct,prest,doc:dc,obrig:ob};catComp(row,er);o.push(row)});
  return o;
 }
+function resLer(er){
+ const o=[],vis=new Set();document.querySelectorAll('#mrres .rrow').forEach((tr,i)=>{const n=tr.querySelector('.rn').value.trim();if(!n)return;const k=nrm(n);if(vis.has(k)){er.push('Item de rescisão repetido: “'+n+'”.');return}vis.add(k);
+  const c={id:tr.dataset.id||('r'+Date.now()%100000+'_'+i),tipo:'res',nome:n,obrig:tr.querySelector('.rob').checked};catComp(c,er);o.push({id:c.id,nome:c.nome,obrig:c.obrig})});
+ return o;
+}
+function resPreenche(lst){const tb=$('#mrres');if(!tb)return;tb.innerHTML=lst.map(resRow).join('');catMarca()}
 function moCalc(){
  const on=$('#imo')&&$('#imo').checked;if(!$('#mow'))return false;
  $('#mow').style.display=on?'':'none';const cw=$('#icw');if(cw)cw.style.display=on?'none':'';
@@ -1314,8 +1326,8 @@ function moLer(er,id){
  const c=$('#mc').value.trim(),q=parseInt($('#mq').value,10);
  if(!c)er.push('Informe o cargo / função do centro de custo de mão de obra.');if(!(q>=1))er.push('Informe a quantidade (1 ou mais).');
  if(id&&q<stOcupI(id))er.push('Há '+stOcupI(id)+' pessoa(s) ativa(s) neste cargo: registre desligamentos antes de reduzir a quantidade para '+q+'.');
- const comp=moLerRows(er);
- return{cargo:c,qtd:q,regime:$('#mr').value,hd:parseFloat($('#mhd').value)||'',hs:parseFloat($('#mhs').value)||'',hm:parseFloat($('#mhm').value)||'',comp,func:$('#mfu').value.trim(),acoes:[...document.querySelectorAll('.mac:checked')].map(x=>x.value),obs:$('#mobs').value.trim()};
+ const comp=moLerRows(er),resc=resLer(er);
+ return{resc,cargo:c,qtd:q,regime:$('#mr').value,hd:parseFloat($('#mhd').value)||'',hs:parseFloat($('#mhs').value)||'',hm:parseFloat($('#mhm').value)||'',comp,func:$('#mfu').value.trim(),acoes:[...document.querySelectorAll('.mac:checked')].map(x=>x.value),obs:$('#mobs').value.trim()};
 }
 
 /* ---------- pessoa: cadastro e documentos pessoais (protegidos) ---------- */
@@ -1436,6 +1448,9 @@ const STAFF_ACT={
  'st-aprovar-todos':()=>{const m=stMesSel();let n=0;D.equipe.filter(p=>stAtiva(p,m)).forEach(p=>{const l=stLanc(p.id,m);if(l&&l.st==='lancado'){l.st='aprovado';lg(l,'Aprovou','Aprovação da equipe do mês');n++}});reg('Equipe','Prestação da equipe de '+mesNome(m)+': '+n+' aprovação(ões)');toast(n+' aprovado(s).');render()},
  'mo-add':()=>{$('#mrows').insertAdjacentHTML('beforeend',moRow({id:'c'+Date.now()%100000,tipo:'enc',nome:'',valor:'',prest:true,doc:'',obrig:true}));itemForm.calc()},
  'mo-rm':(id,t)=>{t.closest('tr').remove();itemForm.calc()},
+ 'mo-res-add':()=>{$('#mrres').insertAdjacentHTML('beforeend',resRow({id:'r'+Date.now()%100000,nome:'',obrig:true}));$('#mrres').dataset.tocado='1';$('#mrres .rrow:last-child .rn').focus()},
+ 'mo-res-rm':(id,t)=>{t.closest('tr').remove();$('#mrres').dataset.tocado='1'},
+ 'mo-res-pad':()=>{resPreenche(resPadrao($('#mr').value));$('#mrres').dataset.tocado='1';toast('Itens de rescisão do catálogo para o contrato '+$('#mr').value+'.')},
  'lanc':id=>{const l=D.lanc.find(x=>x.id===id);if(!l||!l.orig)return'pass';fechar();stpForm(l.orig.pid,l.orig.m)},
  'lanc-edit':id=>{const l=D.lanc.find(x=>x.id===id);if(!l||!l.orig)return'pass';fechar();stpForm(l.orig.pid,l.orig.m)},
  'mais':(id,t)=>{const i=itemDe(id);if(!i||!i.mo)return'pass';fechar();S.mes=t.dataset.m;S.tab='staff';S.orcFull=false;render();window.scrollTo(0,0);toast('Mão de obra: preste contas de cada pessoa na Equipe; o lançamento é gerado com o salário líquido.')},
@@ -1561,7 +1576,7 @@ const LOGIN_ACT={
    Nada é apagado: o que não se usa mais é inativado e some das sugestões. */
 const nrm=s=>String(s||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ');
 const docCat=n=>DOCCAT.find(d=>nrm(d.nome)===nrm(n));
-const compCat=n=>COMPCAT.find(c=>nrm(c.nome)===nrm(n));
+const compCat=n=>COMPCAT.find(c=>c.tipo!=='res'&&nrm(c.nome)===nrm(n));
 const CATP={c:[],d:[]};
 const catIni=()=>{CATP.c=[];CATP.d=[]};
 const catMsg=n=>'“'+n+'” não está no catálogo da empresa. Escolha um da lista; só o coordenador e o administrador cadastram novos.';
@@ -1577,8 +1592,9 @@ function catComp(c,er){
  if(c.tipo==='sal'){if(c.doc)catDoc(c.doc,er);return}
  if(!c.nome)return;
  if(c.tipo==='doc'){catDoc(c.nome,er);return}
+ if(c.tipo==='res'){catDoc(c.nome,er);if(!COMPCAT.some(x=>x.tipo==='res'&&nrm(x.nome)===nrm(c.nome))&&has('catalogo_edit')&&!CATP.c.some(x=>nrm(x.nome)===nrm(c.nome)))CATP.c.push({id:'rs'+Date.now()%1000000+'_'+CATP.c.length,tipo:'res',nome:c.nome,doc:c.nome,aplica:'todos',obrig:!!c.obrig,prest:true,pct:false,valor:'',ativo:true});return}
  if(c.doc)catDoc(c.doc,er);
- if(compCat(c.nome))return;
+ if(COMPCAT.some(x=>x.tipo!=='res'&&nrm(x.nome)===nrm(c.nome)))return;
  if(!has('catalogo_edit')){er.push(catMsg(c.nome));return}
  if(!CATP.c.some(x=>nrm(x.nome)===nrm(c.nome)))CATP.c.push({id:'cp'+Date.now()%1000000+'_'+CATP.c.length,tipo:c.tipo,nome:c.nome,pct:!!c.pct,valor:c.valor||'',prest:!!c.prest,doc:c.doc||'',obrig:!!c.obrig,ativo:true});
 }
@@ -1597,6 +1613,7 @@ function catMarca(){
   n.setAttribute('list',t==='doc'?'docl':'cmpl');
   const nv=t!=='sal'&&n.value.trim()&&!(t==='doc'?docCat(n.value):compCat(n.value)),dv=t!=='doc'&&d.value.trim()&&!docCat(d.value);
   if(k)k.textContent=nv||dv?(ed?'novo: entra no catálogo ao salvar':'fora do catálogo'):'';if(k)k.className='mnv small '+(nv||dv?(ed?'warn':'bad'):'')});
+ document.querySelectorAll('#mrres .rrow').forEach(tr=>{const n=tr.querySelector('.rn'),k=tr.querySelector('.mnv'),nv=n.value.trim()&&!docCat(n.value);k.textContent=nv?(ed?'novo: entra no catálogo ao salvar':'fora do catálogo'):'';k.className='mnv small '+(nv?(ed?'warn':'bad'):'')});
  document.querySelectorAll('#idl .idr').forEach(r=>{const n=r.querySelector('.idn'),k=r.querySelector('.mnv');if(!k)return;const nv=n.value.trim()&&!docCat(n.value);k.textContent=nv?(ed?'novo: entra no catálogo ao salvar':'fora do catálogo'):'';k.className='mnv small '+(nv?(ed?'warn':'bad'):'')});
 }
 
@@ -1607,6 +1624,7 @@ function modAplica(id){
  const m=MODCAT.find(x=>x.id===id);if(!m)return;const x=m.mo;
  $('#mc').value=x.cargo;$('#mr').value=x.regime;$('#mhd').value=x.hd||'';$('#mhs').value=x.hs||'';$('#mhm').value=x.hm||'';$('#mfu').value=x.func||'';$('#mobs').value=x.obs||'';
  if(!$('#in').value.trim())$('#in').value=x.cargo;
+ resPreenche((x.resc||resPadrao(x.regime)).map((r,i)=>Object.assign({},r)));$('#mrres').dataset.tocado='1';
  $('#mrows').innerHTML=x.comp.map((c,i)=>moRow(Object.assign({},c,{id:c.tipo==='sal'?'sal':'c'+Date.now()%100000+'_'+i}))).join('');
  itemForm.calc();toast('Modelo “'+m.nome+'” aplicado. Ajuste o que precisar.');
 }
@@ -1620,15 +1638,17 @@ function compAplica(tr){
 
 /* ---------- tela Administração → Catálogos ---------- */
 function vCatalogo(){
- const st=S.cx||'comp',tb=[['comp','Componentes de mão de obra'],['docs','Documentos comprobatórios'],['mod','Modelos de cargo']].map(x=>'<button class="btn sm'+(st===x[0]?' p':'')+'" data-a="cx" data-id="'+x[0]+'">'+x[1]+'</button>').join('');
+ const st=S.cx||'comp',tb=[['comp','Componentes de mão de obra'],['res','Rescisão'],['docs','Documentos comprobatórios'],['mod','Modelos de cargo']].map(x=>'<button class="btn sm'+(st===x[0]?' p':'')+'" data-a="cx" data-id="'+x[0]+'">'+x[1]+'</button>').join('');
  const sit=o=>o.ativo===false?pill('Inativo'):pill('Ativo','ok'),tog=(k,o,fixo)=>fixo?'':'<button class="btn sm" data-a="cat-tog" data-k="'+k+'" data-id="'+o.id+'">'+(o.ativo===false?'Reativar':'Inativar')+'</button>';
  let c;
  if(st==='comp')c='<div class="row"><h3 style="margin:0">Encargos e benefícios</h3><span class="sp"></span><button class="btn p sm" data-a="cat-comp-novo">+ Novo componente</button></div><p class="muted small">Ao criar um centro de custo de mão de obra, o nome sugere estes componentes e já traz o cálculo, se presta contas, o documento e se é obrigatório. Tudo pode ser ajustado no cargo.</p><div class="tw"><table><thead><tr><th>Tipo</th><th>Nome</th><th>Cálculo padrão</th><th>Presta contas?</th><th>Documento</th><th>Obrigatório</th><th>Situação</th><th></th></tr></thead><tbody>'+
-  COMPCAT.map(x=>'<tr'+(x.ativo===false?' style="opacity:.6"':'')+'><td>'+CTIPO[x.tipo]+'</td><td><b>'+esc(x.nome)+'</b></td><td>'+calcTxt(x)+'</td><td>'+(x.prest?'Sim':'Não')+'</td><td class="small">'+(esc(x.doc)||'—')+'</td><td>'+(x.obrig?'Sim':'Não')+'</td><td>'+sit(x)+'</td><td style="white-space:nowrap"><button class="btn sm" data-a="cat-comp-edit" data-id="'+x.id+'">Editar</button> '+tog('c',x)+'</td></tr>').join('')+'</tbody></table></div>';
+  COMPCAT.filter(x=>x.tipo!=='res').map(x=>'<tr'+(x.ativo===false?' style="opacity:.6"':'')+'><td>'+CTIPO[x.tipo]+'</td><td><b>'+esc(x.nome)+'</b></td><td>'+calcTxt(x)+'</td><td>'+(x.prest?'Sim':'Não')+'</td><td class="small">'+(esc(x.doc)||'—')+'</td><td>'+(x.obrig?'Sim':'Não')+'</td><td>'+sit(x)+'</td><td style="white-space:nowrap"><button class="btn sm" data-a="cat-comp-edit" data-id="'+x.id+'">Editar</button> '+tog('c',x)+'</td></tr>').join('')+'</tbody></table></div>';
+ else if(st==='res')c='<div class="row"><h3 style="margin:0">Rescisão</h3><span class="sp"></span><button class="btn p sm" data-a="cat-res-novo">+ Novo item de rescisão</button></div><p class="muted small">Documentos da prestação de contas do desligamento. Ao criar um centro de custo de mão de obra, entram os que valem para o tipo de contrato; o modelo de cargo pode trazer outra lista. No cargo é possível acrescentar ou retirar itens.</p><div class="tw"><table><thead><tr><th>Documento</th><th>Contrato</th><th>Obrigatório</th><th>Situação</th><th></th></tr></thead><tbody>'+
+  COMPCAT.filter(x=>x.tipo==='res').map(x=>'<tr'+(x.ativo===false?' style="opacity:.6"':'')+'><td><b>'+esc(x.nome)+'</b></td><td>'+APLICA[x.aplica||'todos']+'</td><td>'+(x.obrig?'Sim':'Não')+'</td><td>'+sit(x)+'</td><td style="white-space:nowrap"><button class="btn sm" data-a="cat-res-edit" data-id="'+x.id+'">Editar</button> '+tog('c',x)+'</td></tr>').join('')+'</tbody></table></div>';
  else if(st==='docs')c='<div class="row"><h3 style="margin:0">Documentos comprobatórios</h3><span class="sp"></span><button class="btn p sm" data-a="cat-doc-novo">+ Novo documento</button></div><p class="muted small">Lista única: serve para os documentos exigidos nos lançamentos de qualquer centro de custo, para os componentes de mão de obra e para a categoria do arquivo ao anexar.</p><div class="tw"><table><thead><tr><th>Documento</th><th>Situação</th><th></th></tr></thead><tbody>'+
   DOCCAT.map(x=>{const fixo=DOCPAD.some(p=>p.k===x.id);return'<tr'+(x.ativo===false?' style="opacity:.6"':'')+'><td><b>'+esc(x.nome)+'</b>'+(fixo?' <span class="small muted">(padrão dos lançamentos)</span>':'')+'</td><td>'+sit(x)+'</td><td style="white-space:nowrap"><button class="btn sm" data-a="cat-doc-edit" data-id="'+x.id+'">Renomear</button> '+tog('d',x,fixo)+'</td></tr>'}).join('')+'</tbody></table></div>';
- else c='<h3 style="margin:0">Modelos de cargo</h3><p class="muted small">Um modelo guarda um cargo completo (contrato, carga horária, salário, encargos, benefícios e documentos). Para criar, monte o cargo em um centro de custo de mão de obra e use “Salvar como modelo”.</p>'+(MODCAT.length?'<div class="tw"><table><thead><tr><th>Modelo</th><th>Cargo</th><th>Contrato</th><th>Carga horária</th><th class="n">Custo / pessoa</th><th>Componentes</th><th>Situação</th><th></th></tr></thead><tbody>'+
-  MODCAT.map(m=>'<tr'+(m.ativo===false?' style="opacity:.6"':'')+'><td><b>'+esc(m.nome)+'</b></td><td>'+esc(m.mo.cargo)+'</td><td>'+esc(m.mo.regime)+'</td><td class="small">'+(chTxt(m.mo)||'—')+'</td><td class="n">'+brl(custoUnit(m.mo))+'</td><td class="small">'+m.mo.comp.map(x=>esc(x.nome)).join(', ')+'</td><td>'+sit(m)+'</td><td>'+tog('m',m)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="alert info">Nenhum modelo ainda.</div>');
+ else c='<h3 style="margin:0">Modelos de cargo</h3><p class="muted small">Um modelo guarda um cargo completo (contrato, carga horária, salário, encargos, benefícios e documentos). Para criar, monte o cargo em um centro de custo de mão de obra e use “Salvar como modelo”.</p>'+(MODCAT.length?'<div class="tw"><table><thead><tr><th>Modelo</th><th>Cargo</th><th>Contrato</th><th>Carga horária</th><th class="n">Custo / pessoa</th><th>Componentes</th><th>Rescisão</th><th>Situação</th><th></th></tr></thead><tbody>'+
+  MODCAT.map(m=>'<tr'+(m.ativo===false?' style="opacity:.6"':'')+'><td><b>'+esc(m.nome)+'</b></td><td>'+esc(m.mo.cargo)+'</td><td>'+esc(m.mo.regime)+'</td><td class="small">'+(chTxt(m.mo)||'—')+'</td><td class="n">'+brl(custoUnit(m.mo))+'</td><td class="small">'+m.mo.comp.map(x=>esc(x.nome)).join(', ')+'</td><td class="small">'+((m.mo.resc||[]).length)+' item(ns)</td><td>'+sit(m)+'</td><td>'+tog('m',m)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="alert info">Nenhum modelo ainda.</div>');
  return'<div class="crumbs"><button class="crumb" data-a="lista">Projetos</button> / Catálogos da empresa</div><h1>Catálogos da empresa</h1><p class="muted small" style="margin-top:0">Valem para todos os projetos. Só o coordenador e o administrador incluem e alteram. Cada centro de custo guarda uma cópia do que usou: mudanças aqui valem para os próximos cadastros e não alteram o que já foi feito.</p><div class="row" style="margin-bottom:10px">'+tb+'</div><div class="card">'+c+'</div>';
 }
 function compCatForm(id){
@@ -1637,6 +1657,10 @@ function compCatForm(id){
   '<div class="row"><div style="flex:1;min-width:140px"><label class="f" for="kv">Valor padrão <span class="muted small" style="font-weight:400">(opcional)</span></label><input id="kv" type="number" min="0" step="0.01" value="'+(x.valor===''||x.valor==null?'':x.valor)+'"></div><label class="chk" style="flex:1;min-width:160px;margin-top:22px"><input type="checkbox" id="kp"'+(x.pct?' checked':'')+'> É % do salário</label></div>'+
   '<label class="chk"><input type="checkbox" id="kr"'+(x.prest?' checked':'')+'> Presta contas mensalmente</label><label class="f" for="kd">Documento que comprova</label><input id="kd" list="docl" value="'+esc(x.doc||'')+'" placeholder="Escolha da lista ou digite um novo">'+catListas()+
   '<label class="chk"><input type="checkbox" id="ko"'+(x.obrig?' checked':'')+'> Documento obrigatório</label><div id="le"></div>','<button class="btn" data-a="fechar">Cancelar</button><button class="btn p" data-a="cat-comp-salvar" data-id="'+(id||'')+'">Salvar</button>');
+}
+function resCatForm(id){
+ const x=id?COMPCAT.find(c=>c.id===id):{nome:'',aplica:'todos',obrig:true};
+ modal(id?'Editar item de rescisão':'Novo item de rescisão','<label class="f" for="kn">Documento</label><input id="kn" list="docl" value="'+esc(x.nome)+'" placeholder="Ex.: Termo de rescisão do convênio médico">'+catListas()+'<label class="f" for="ka">Vale para</label><select id="ka">'+Object.keys(APLICA).map(k=>'<option value="'+k+'"'+(k===(x.aplica||'todos')?' selected':'')+'>'+APLICA[k]+'</option>').join('')+'</select><label class="chk"><input type="checkbox" id="ko"'+(x.obrig?' checked':'')+'> Obrigatório</label><div id="le"></div>','<button class="btn" data-a="fechar">Cancelar</button><button class="btn p" data-a="cat-res-salvar" data-id="'+(id||'')+'">Salvar</button>');
 }
 function docCatForm(id){
  const x=id?DOCCAT.find(d=>d.id===id):{nome:''};
@@ -1649,6 +1673,14 @@ const CAT_ACT={
  'cat-comp-novo':()=>compCatForm(),
  'cat-comp-edit':id=>compCatForm(id),
  'cat-doc-novo':()=>docCatForm(),
+ 'cat-res-novo':()=>resCatForm(),
+ 'cat-res-edit':id=>resCatForm(id),
+ 'cat-res-salvar':id=>{
+  const n=$('#kn').value.trim(),a=$('#ka').value,ob=$('#ko').checked,er=[];catIni();
+  if(!n)er.push('Informe o documento.');const o=COMPCAT.find(c=>c.tipo==='res'&&nrm(c.nome)===nrm(n));if(o&&o.id!==id)er.push('Este documento já está na categoria Rescisão.');
+  if(n)catDoc(n,er);if(er.length){$('#le').innerHTML=errs(er);return}
+  if(id){Object.assign(COMPCAT.find(c=>c.id===id),{nome:n,doc:n,aplica:a,obrig:ob});ACLOG.push({q:HOJE,quem:who(),txt:'Catálogo: item de rescisão alterado “'+n+'”'})}else{COMPCAT.push({id:'rs'+Date.now()%1000000,tipo:'res',nome:n,doc:n,aplica:a,obrig:ob,prest:true,pct:false,valor:'',ativo:true});ACLOG.push({q:HOJE,quem:who(),txt:'Catálogo: item de rescisão incluído “'+n+'”'})}
+  catCommit();fechar();render()},
  'cat-doc-edit':id=>docCatForm(id),
  'cat-comp-salvar':id=>{
   const n=$('#kn').value.trim(),t=$('#kt').value,v=$('#kv').value,pct=$('#kp').checked,pr=$('#kr').checked,dc=$('#kd').value.trim(),ob=$('#ko').checked,er=[];catIni();
@@ -1668,18 +1700,20 @@ const CAT_ACT={
   if(!has('catalogo_edit'))return;const er=[];catIni();
   const c=$('#mc').value.trim(),nm=$('#mmn').value.trim()||(c+' — '+$('#mr').value);
   if(!c)er.push('Informe o cargo antes de salvar o modelo.');
-  const comp=moLerRows(er);comp.forEach(x=>catComp(x,er));
+  const comp=moLerRows(er),resc=resLer(er);
   if(MODCAT.some(m=>nrm(m.nome)===nrm(nm)))er.push('Já existe um modelo chamado “'+nm+'”.');
   if(er.length){$('#le').innerHTML=errs(er);$('#le').scrollIntoView({block:'nearest'});return}
-  MODCAT.push({id:'MD'+Date.now()%1000000,nome:nm,ativo:true,mo:{cargo:c,regime:$('#mr').value,hd:parseFloat($('#mhd').value)||'',hs:parseFloat($('#mhs').value)||'',hm:parseFloat($('#mhm').value)||'',comp:JSON.parse(JSON.stringify(comp)),func:$('#mfu').value.trim(),obs:$('#mobs').value.trim()}});
+  MODCAT.push({id:'MD'+Date.now()%1000000,nome:nm,ativo:true,mo:{cargo:c,regime:$('#mr').value,hd:parseFloat($('#mhd').value)||'',hs:parseFloat($('#mhs').value)||'',hm:parseFloat($('#mhm').value)||'',comp:JSON.parse(JSON.stringify(comp)),resc:JSON.parse(JSON.stringify(resc)),func:$('#mfu').value.trim(),obs:$('#mobs').value.trim()}});
   catCommit();ACLOG.push({q:HOJE,quem:who(),txt:'Catálogo: modelo de cargo incluído “'+nm+'”'});
   $('#mmod').insertAdjacentHTML('beforeend','<option value="'+MODCAT[MODCAT.length-1].id+'">'+esc(nm)+'</option>');$('#mmn').value='';$('#le').innerHTML='';catMarca();toast('Modelo “'+nm+'” salvo no catálogo da empresa.')}
 };
 document.addEventListener('change',e=>{
  const t=e.target;if(t.id==='mmod'&&t.value){modAplica(t.value);return}
+ if(t.id==='mr'&&$('#mrres')&&!$('#mrres').dataset.tocado){resPreenche(resPadrao(t.value));return}
+ if(t.closest&&t.closest('#mrres'))$('#mrres').dataset.tocado='1';
  if(t.classList&&t.classList.contains('mt')&&t.closest('#mrows'))itemForm.calc();
 });
-document.addEventListener('input',e=>{const t=e.target;if(!t.classList)return;if(t.classList.contains('mn')&&t.closest('#mrows')){const tr=t.closest('tr'),c=compCat(t.value);if(c&&tr.dataset.ap!==c.id){tr.dataset.ap=c.id;compAplica(tr);itemForm.calc()}}if(t.classList.contains('mn')||t.classList.contains('md')||t.classList.contains('idn'))catMarca()});
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList)return;if(t.classList.contains('rn')){$('#mrres').dataset.tocado='1';catMarca();return}if(t.classList.contains('mn')&&t.closest('#mrows')){const tr=t.closest('tr'),c=compCat(t.value);if(c&&tr.dataset.ap!==c.id){tr.dataset.ap=c.id;compAplica(tr);itemForm.calc()}}if(t.classList.contains('mn')||t.classList.contains('md')||t.classList.contains('idn'))catMarca()});
 /* ---------- desligamento e prestação de contas da rescisão ----------
    Desligar registra data, tipo, aviso prévio e motivo. A vaga fica livre depois da data; a pessoa ainda presta contas do
    mês do desligamento (salário proporcional) e, à parte, da RESCISÃO: valores, documentos conforme o contrato e o
@@ -1688,7 +1722,7 @@ const DESTIPO={sjc:'Dispensa sem justa causa',pedido:'Pedido de demissão',jc:'D
 const AVISO={trab:'Trabalhado',inden:'Indenizado',disp:'Dispensado',na:'Não se aplica'};
 const ehCLT=p=>moDe(p).regime==='CLT';
 const docNome=k=>(DOCCAT.find(d=>d.id===k)||{nome:k}).nome;
-const rsDocs=p=>(ehCLT(p)?[['rs_trct',1],['rs_comp',1],['rs_fgts',1],['rs_aso',1],['rs_aviso',0]]:[['rs_distrato',1],['rs_comp',1]]).map(x=>({k:x[0],nome:docNome(x[0]),obrig:!!x[1]}));
+const rsDocs=p=>{const x=moDe(p);return(x.resc||resPadrao(x.regime)).map(r=>({k:r.id,nome:r.nome,obrig:!!r.obrig}))};
 const rsReg=pid=>(D.staffResc&&D.staffResc[pid])||{data:'',bruto:'',desc:'',liq:'',fgts:'',arq:[],obs:''};
 function rsFaltas(p,r){
  r=r||rsReg(p.id);const f=[];
@@ -1748,7 +1782,7 @@ function rsLer(){return{data:$('#rsd').value,bruto:$('#rsb').value,desc:$('#rsx'
 function rsLive(){
  const p=D.equipe.find(x=>x.id===M.rs.pid);if(!p||!$('#rsfalta'))return;const r=rsLer();
  rsDocs(p).forEach(d=>{const el=$('#rsdc_'+d.k);if(el)el.innerHTML=r.arq.some(a=>a.t===d.k)?'<span class="ok">✓</span>':(d.obrig?'<span class="bad">✗</span>':'<span class="muted">○</span>')});
- $('#rsal').innerHTML=M.arq.map((a,i)=>'<span class="chip">📎 '+esc(a.n)+' <small>('+esc(a.t==='outro'?'Outro documento':docNome(a.t))+')</small>'+(M.ed?' <button class="crumb" data-a="srs-arq" data-id="'+i+'" aria-label="Remover">×</button>':'')+'</span>').join('');
+ $('#rsal').innerHTML=M.arq.map((a,i)=>'<span class="chip">📎 '+esc(a.n)+' <small>('+esc(a.t==='outro'?'Outro documento':((rsDocs(D.equipe.find(x=>x.id===M.rs.pid)).find(d=>d.k===a.t)||{nome:docNome(a.t)}).nome))+')</small>'+(M.ed?' <button class="crumb" data-a="srs-arq" data-id="'+i+'" aria-label="Remover">×</button>':'')+'</span>').join('');
  const f=rsFaltas(p,r);$('#rsfalta').innerHTML=f.length?'<span style="color:var(--warn)">Para ficar completa, falta: '+esc(f.join(', '))+'.</span>':'<span class="ok">✓ Prestação da rescisão completa.</span>';
 }
 

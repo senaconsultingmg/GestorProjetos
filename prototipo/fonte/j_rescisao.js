@@ -6,7 +6,7 @@ const DESTIPO={sjc:'Dispensa sem justa causa',pedido:'Pedido de demissão',jc:'D
 const AVISO={trab:'Trabalhado',inden:'Indenizado',disp:'Dispensado',na:'Não se aplica'};
 const ehCLT=p=>moDe(p).regime==='CLT';
 const docNome=k=>(DOCCAT.find(d=>d.id===k)||{nome:k}).nome;
-const rsDocs=p=>(ehCLT(p)?[['rs_trct',1],['rs_comp',1],['rs_fgts',1],['rs_aso',1],['rs_aviso',0]]:[['rs_distrato',1],['rs_comp',1]]).map(x=>({k:x[0],nome:docNome(x[0]),obrig:!!x[1]}));
+const rsDocs=p=>{const x=moDe(p);return(x.resc||resPadrao(x.regime)).map(r=>({k:r.id,nome:r.nome,obrig:!!r.obrig}))};
 const rsReg=pid=>(D.staffResc&&D.staffResc[pid])||{data:'',bruto:'',desc:'',liq:'',fgts:'',arq:[],obs:''};
 function rsFaltas(p,r){
  r=r||rsReg(p.id);const f=[];
@@ -66,7 +66,7 @@ function rsLer(){return{data:$('#rsd').value,bruto:$('#rsb').value,desc:$('#rsx'
 function rsLive(){
  const p=D.equipe.find(x=>x.id===M.rs.pid);if(!p||!$('#rsfalta'))return;const r=rsLer();
  rsDocs(p).forEach(d=>{const el=$('#rsdc_'+d.k);if(el)el.innerHTML=r.arq.some(a=>a.t===d.k)?'<span class="ok">✓</span>':(d.obrig?'<span class="bad">✗</span>':'<span class="muted">○</span>')});
- $('#rsal').innerHTML=M.arq.map((a,i)=>'<span class="chip">📎 '+esc(a.n)+' <small>('+esc(a.t==='outro'?'Outro documento':docNome(a.t))+')</small>'+(M.ed?' <button class="crumb" data-a="srs-arq" data-id="'+i+'" aria-label="Remover">×</button>':'')+'</span>').join('');
+ $('#rsal').innerHTML=M.arq.map((a,i)=>'<span class="chip">📎 '+esc(a.n)+' <small>('+esc(a.t==='outro'?'Outro documento':((rsDocs(D.equipe.find(x=>x.id===M.rs.pid)).find(d=>d.k===a.t)||{nome:docNome(a.t)}).nome))+')</small>'+(M.ed?' <button class="crumb" data-a="srs-arq" data-id="'+i+'" aria-label="Remover">×</button>':'')+'</span>').join('');
  const f=rsFaltas(p,r);$('#rsfalta').innerHTML=f.length?'<span style="color:var(--warn)">Para ficar completa, falta: '+esc(f.join(', '))+'.</span>':'<span class="ok">✓ Prestação da rescisão completa.</span>';
 }
 
