@@ -25,6 +25,7 @@ Linha do tempo de como o protótipo e a especificação chegaram ao estado atual
 | 18 | Preparar a geração do React (Opus especifica, Sonnet executa) | Análise do portal real (JS puro em `app_code`, dados em JSON); decisões: app React separado, mesmo Supabase em esquema `projetos`, homologação a decidir, base primeiro. `IMPLEMENTACAO.md` com fases e critérios |
 | 17 | Revisar o material de continuidade | Testes portáveis (`prototipo/testar.sh`), `HISTORICO.md`, especificação e `CLAUDE.md` revisados |
 | 19 | Criar a página de login do protótipo para simular os acessos | Tela de entrada (`h_login.js`): e-mail + senha, contas de demonstração, senha provisória com troca no primeiro acesso, bloqueio após 5 erros, Sair, registro no histórico; "Ver como" só para administrador; teste `login_t.py` |
+| 20 | Vocabulário do mercado: verba → rubrica de despesa, item → centro de custo, tipo/item de receita → rubrica/centro de receita; título "Gestão de Projetos e Parcerias"; reutilizar encargos, benefícios e documentos | Troca só nos textos da tela (nomes internos mantidos); **centro de custo contábil fundido com o item** (escolha do dono); código opcional em rubrica e centro de custo; campo "Rubrica" do cargo retirado (usa a rubrica do grupo); **catálogos da empresa** (documentos únicos, componentes, modelos de cargo) com `catalogo_edit` só para coordenador e administrador; teste `cat_t.py`. Corrigido conflito de id do "Ver como" que impedia salvar rubrica nova |
 
 ## Lições sobre como o dono do produto trabalha
 

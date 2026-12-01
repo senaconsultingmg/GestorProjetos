@@ -24,7 +24,7 @@ function loginMostrar(passo,msg,uid,email){
    '<div class="lgd"><b>Contas de demonstração</b><p class="muted small" style="margin:2px 0 8px">Só no protótipo. A senha de todas é <b>'+SENHA+'</b>. Clique em “Usar” para preencher.</p>'+
    '<div class="tw"><table><tbody>'+USUARIOS.map(u=>'<tr><td><b>'+esc(u.nome)+'</b><div class="small muted">'+esc(perfilDe(u.perfil).nome)+(u.ativo?'':' · inativo')+'</div></td><td style="text-align:right"><button class="btn sm" type="button" data-a="lg-usar" data-id="'+u.id+'">Usar</button></td></tr>').join('')+'</tbody></table></div></div>';
  }
- $('#login').innerHTML='<div class="lgw"><section class="lgl"><div class="brand"><span class="lg">PO</span><div><b>Projetos e Obras</b><small>Portal Processos · protótipo</small></div></div><h1>Acompanhe projetos, orçamento e prestação de contas em um só lugar.</h1><p>O que você vê depende do perfil do seu acesso. Cada entrada fica registrada.</p></section><section class="lgr"><div class="lgc">'+f+'</div></section></div>';
+ $('#login').innerHTML='<div class="lgw"><section class="lgl"><div class="brand"><span class="lg">GP</span><div><b>Gestão de Projetos e Parcerias</b><small>Portal Processos · protótipo</small></div></div><h1>Acompanhe projetos, orçamento e prestação de contas em um só lugar.</h1><p>O que você vê depende do perfil do seu acesso. Cada entrada fica registrada.</p></section><section class="lgr"><div class="lgc">'+f+'</div></section></div>';
  const c=$(passo==='trocar'?'#lgn':email?'#lgs':'#lgm');if(c)c.focus();
 }
 

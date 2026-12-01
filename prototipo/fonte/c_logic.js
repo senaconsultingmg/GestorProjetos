@@ -23,7 +23,7 @@ const lg=(l,acao,txt)=>l.hist.push({q:HOJE,quem:who(),acao,txt:txt||''});
 const ST={rascunho:['Rascunho',''],lancado:['Em análise','warn'],aprovado:['Aprovado','ok'],devolvido:['Devolvido','bad']};
 const DOCL={nf:'Nota fiscal / recibo',comp:'Comprovante de pagamento',foto:'Foto'};
 const TIPOL={compra:'Compra',servico:'Contratação de serviço',folha:'Folha de pagamento',fixo:'Custo fixo / mensalidade'};
-const itens=()=>D.verbas.flatMap(v=>v.itens.map(i=>Object.assign({vid:v.id,vnome:v.nome},i)));
+const itens=()=>D.verbas.flatMap(v=>v.itens.map(i=>Object.assign({vid:v.id,vnome:vNome(v)},i)));
 const verbaDe=id=>D.verbas.find(v=>v.id===id);
 const itemDe=id=>itens().find(i=>i.id===id);
 const provDe=id=>(D.prov.find(p=>p.id===id)||{nome:'—'});
@@ -112,7 +112,7 @@ const faixa=n=>n>=4.5?['Excelente','ok']:n>=3.5?['Bom','info']:n>=2.5?['Atençã
 const travado=m=>!!(D.trava&&D.trava[m]);
 const reg=(tipo,txt,ant,dep)=>{D.log.push({q:HOJE,quem:who(),tipo,txt,ant:ant||'',dep:dep||''})};
 const mkMensal=(rec,valor,mes,ms)=>rec==='mensal'?Object.fromEntries(ms.map(m=>[m,valor])):{[mes]:valor};
-const rItens=()=>D.receitas.flatMap(v=>v.itens.map(i=>Object.assign({vid:v.id,vnome:v.nome},i)));
+const rItens=()=>D.receitas.flatMap(v=>v.itens.map(i=>Object.assign({vid:v.id,vnome:vNome(v)},i)));
 const rDe=id=>rItens().find(i=>i.id===id);
 const rReal=f=>sum(D.rcb.filter(f).map(x=>x.valor));
 const rMes=x=>x.data.slice(0,7);
@@ -121,7 +121,7 @@ let MUD=null;
 function comMud(resumo,fn,ant,dep,tipo){
  if(D.etapa!=='exec'){fn();reg(tipo||'Orçamento',resumo,ant,dep);return}
  MUD={resumo,fn,ant,dep};
- modal('Alteração do projeto — nova versão v'+(D.ver+1),'<div class="alert info">'+esc(resumo)+'</div><p class="muted small">O projeto está em execução: toda alteração gera uma nova versão. Explique o que mudou e por quê, para facilitar a identificação depois.</p><label class="f" for="md">Descrição da alteração</label><textarea id="md" rows="3" placeholder="Ex.: Aditivo aprovado pelo parceiro em 20/11; incluída verba de transporte."></textarea><div id="le"></div>','<button class="btn" data-a="fechar">Cancelar</button><button class="btn p" data-a="mud-ok">Registrar versão v'+(D.ver+1)+'</button>');
+ modal('Alteração do projeto — nova versão v'+(D.ver+1),'<div class="alert info">'+esc(resumo)+'</div><p class="muted small">O projeto está em execução: toda alteração gera uma nova versão. Explique o que mudou e por quê, para facilitar a identificação depois.</p><label class="f" for="md">Descrição da alteração</label><textarea id="md" rows="3" placeholder="Ex.: Aditivo aprovado pelo parceiro em 20/11; incluída rubrica de transporte."></textarea><div id="le"></div>','<button class="btn" data-a="fechar">Cancelar</button><button class="btn p" data-a="mud-ok">Registrar versão v'+(D.ver+1)+'</button>');
 }
 function mudOk(){
  const d=$('#md').value.trim();if(!d){$('#le').innerHTML=errs(['Descreva a alteração para registrar a nova versão.']);return}
@@ -135,7 +135,7 @@ function checaPeriodo(ini,fim){
  D.verbas.concat(D.receitas).forEach(g=>g.itens.forEach(i=>Object.keys(i.mensal).forEach(m=>{if(ms2.includes(m))return;
   const mov=D.lanc.some(l=>l.i===i.id&&mesDe(l)===m)||D.rcb.some(x=>x.i===i.id&&rMes(x)===m);
   if(mov)er.add('Há lançamentos em '+mesNome(m)+' ("'+i.nome+'"), que ficaria fora do novo período.');
-  else if(i.rec!=='mensal'&&(i.mensal[m]||0)>0)er.add('O item "'+i.nome+'" tem valor em '+mesNome(m)+', fora do novo período. Edite o item antes.')})));
+  else if(i.rec!=='mensal'&&(i.mensal[m]||0)>0)er.add('O centro de custo "'+i.nome+'" tem valor em '+mesNome(m)+', fora do novo período. Edite o centro de custo antes.')})));
  return [...er];
 }
 function aplicaPeriodo(ini,fim){
@@ -144,9 +144,11 @@ function aplicaPeriodo(ini,fim){
 }
 
 const contaDe=(i,g)=>i.conta||(g&&g.conta)||'';
-const ccDe=(i,g)=>i.cc||(g&&g.cc)||'';
-const nomeC=id=>(D.contas.find(c=>c.id===id)||{nome:'—'}).nome,nomeK=id=>(D.cc.find(c=>c.id===id)||{nome:'—'}).nome;
-const infoCC=(i,g)=>{g=g||D.verbas.find(v=>v.itens.some(x=>x.id===i.id));return'Conta: '+nomeC(contaDe(i,g))+' · Centro de custo: '+nomeK(ccDe(i,g))};
+const ccDe=(i,g)=>i.id; /* o centro de custo é o próprio item do orçamento (fusão de 01/12/2026) */
+const ccNome=i=>i?(i.cod?i.cod+' · ':'')+i.nome:'—';
+const vNome=v=>v?(v.cod?v.cod+' · ':'')+v.nome:'—';
+const nomeC=id=>(D.contas.find(c=>c.id===id)||{nome:'—'}).nome,nomeK=id=>ccNome(itemDe(id)||(typeof rDe==='function'?rDe(id):null));
+const infoCC=(i,g)=>{g=g||D.verbas.find(v=>v.itens.some(x=>x.id===i.id));return'Conta bancária: '+nomeC(contaDe(i,g))};
 const podeRcb=i=>i&&!trancado()&&(i.rend?has('rend_info'):has('rcb'));
 
 const regCad=(txt,ant,dep)=>reg('Cadastro',txt,ant,dep);
@@ -174,7 +176,7 @@ async function reduzirImg(f,max=1600,q=.75){
 const kb=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const destPrincipal=()=>DESTINOS.find(d=>d.id===ARMAZ.principal);
 const destCopia=()=>DESTINOS.find(d=>d.id===ARMAZ.copia);
-const pastaPrev=m=>{const pr=(D.codigos||[]).find(c=>/processo/i.test(c.rot)),num=String((pr&&pr.v)||D.id).replace(/[^A-Za-z0-9]+/g,'-'),v=(D.verbas[0]||{nome:'Verba 1'}).nome.replace('Verba ','');return String(m||'{processo}/{ano-mes}/{verba}').replace('{processo}',num).replace('{ano-mes}',HOJE.slice(0,7)).replace('{ano}',HOJE.slice(0,4)).replace('{mes}',HOJE.slice(5,7)).replace('{verba}',v).replace('{item}','item').replace('{acao}','acao')};
+const pastaPrev=m=>{const pr=(D.codigos||[]).find(c=>/processo/i.test(c.rot)),num=String((pr&&pr.v)||D.id).replace(/[^A-Za-z0-9]+/g,'-'),v=(D.verbas[0]||{nome:'Rubrica 1'}).nome.replace('Rubrica ','');return String(m||'{processo}/{ano-mes}/{verba}').replace('{processo}',num).replace('{ano-mes}',HOJE.slice(0,7)).replace('{ano}',HOJE.slice(0,4)).replace('{mes}',HOJE.slice(5,7)).replace('{verba}',v).replace('{item}','item').replace('{acao}','acao')};
 async function procArqs(files){
  const imgs=[...files].filter(f=>/^image\//.test(f.type)),pdfs=[...files].filter(f=>f.type==='application/pdf'),ps=[];
  let o=0,n=0,c=0;for(const f of imgs){const r=await reduzirImg(f);if(r){o+=r.orig;n+=r.novo;c++}}

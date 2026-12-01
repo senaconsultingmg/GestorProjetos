@@ -1,6 +1,6 @@
-# Especificação — Projetos e Obras (React + PostgreSQL + Tailwind)
+# Especificação — Gestão de Projetos e Parcerias (React + PostgreSQL + Tailwind)
 
-Versão de 30/11/2026. Este documento define o que será construído no módulo Projetos e Obras do Portal Processos, a partir do protótipo validado, e em que ordem.
+Versão de 01/12/2026. Este documento define o que será construído no módulo **Gestão de Projetos e Parcerias** (antes chamado Projetos e Obras) do Portal Processos, a partir do protótipo validado, e em que ordem.
 
 ## 1. Visão e escopo
 
@@ -12,10 +12,11 @@ O módulo controla projetos executados com recursos de parceiros (termos de fome
 
 - Cadastro do projeto com etapas: elaboração, parametrização, execução e encerramento.
 - Plano de trabalho: ações, metas e indicadores.
-- Orçamento em fluxo de caixa mensal, com verbas, itens, receitas, rendimentos e bloqueio de itens.
+- Orçamento em fluxo de caixa mensal, com rubricas de despesa e centros de custo, rubricas de receita e centros de receita, rendimentos e bloqueio de centros de custo.
+- Catálogos da empresa (componentes de mão de obra, documentos comprobatórios e modelos de cargo), reutilizados em todos os projetos.
 - Lançamentos com comprovantes e cotações (inicial e na prestação).
 - Prestação de contas por ação, calendário, atendidos (alunos e atendidos), turmas, frequência e notas.
-- Equipe (staff): cargos como itens de mão de obra do orçamento, pessoas, documentos pessoais protegidos e prestação mensal por pessoa.
+- Equipe (staff): cargos como centros de custo de mão de obra do orçamento, pessoas, documentos pessoais protegidos e prestação mensal por pessoa.
 - Patrimônio do projeto, auditoria, relatórios e indicadores.
 - Arquivos em destinos configuráveis: Supabase Storage, Google Drive ou bucket S3.
 
@@ -27,7 +28,7 @@ O módulo controla projetos executados com recursos de parceiros (termos de fome
 
 ```mermaid
 flowchart LR
-  P["Portal Processos<br/>React + Tailwind CSS<br/>Módulo Projetos e Obras"] --> S
+  P["Portal Processos<br/>React + Tailwind CSS<br/>Módulo Gestão de Projetos e Parcerias"] --> S
   subgraph S["Supabase (um só projeto)"]
     A["Auth<br/>usuários e senhas do portal"]
     D["PostgreSQL<br/>dados e permissões por linha (RLS)"]
@@ -75,11 +76,12 @@ O acesso é definido por **funções**. O administrador cria um perfil (cargo), 
 | Grupo | Função | O que permite |
 | --- | --- | --- |
 | Projetos | `proj_gerir` | Criar, editar e encerrar projetos; concluir etapas |
-| Projetos | `cad_edit` | Editar cadastro, documentos, contas, centros de custo e critérios da auditoria |
+| Projetos | `cad_edit` | Editar cadastro, documentos, contas e critérios da auditoria |
 | Projetos | `ver_inativos` | Ver projetos inativos |
 | Plano e orçamento | `plano_edit` | Criar ações e metas |
-| Plano e orçamento | `orc_edit` | Criar verbas, itens de custo, tipos e itens de receita; bloquear itens |
-| Plano e orçamento | `rem_aprova` | Aprovar remanejamento entre verbas |
+| Plano e orçamento | `orc_edit` | Criar rubricas de despesa, centros de custo, rubricas de receita e centros de receita; bloquear centros de custo |
+| Plano e orçamento | `catalogo_edit` | Incluir e alterar os catálogos da empresa (componentes de mão de obra, documentos comprobatórios, modelos de cargo). Só coordenador e administrador |
+| Plano e orçamento | `rem_aprova` | Aprovar remanejamento entre rubricas |
 | Plano e orçamento | `trava` | Travar e destravar meses |
 | Plano e orçamento | `ver_valores` | Ver valores |
 | Lançamentos e prestação | `lanc` | Lançar despesas, pedir remanejamento, cadastrar prestadores |
@@ -117,7 +119,7 @@ Cada módulo abaixo corresponde a uma aba do protótipo. As regras são as valid
 - O projeto passa por quatro etapas: **Elaboração e recebimento**, **Parametrização**, **Execução** e **Encerramento**. Quem tem `proj_gerir` conclui cada etapa.
 - Orçamento e plano só são editáveis em Parametrização e Execução; lançamentos só em Execução. Em Encerramento, o projeto fica travado para alterações, exceto o que o próprio encerramento exige.
 - O projeto pode ser **inativo**. Inativos ficam fora da lista padrão e só aparecem para quem tem `ver_inativos`.
-- Cadastro: dados do projeto, códigos (inclui o **número do processo**), documentos, contas bancárias (banco, agência, conta e observações; pode ser inativada) e centros de custo (código e descrição, por exemplo CC01 — Operação; pode ser inativado), e critérios da auditoria.
+- Cadastro: dados do projeto, códigos (inclui o **número do processo**), documentos, contas bancárias (banco, agência, conta e observações; pode ser inativada) e critérios da auditoria. Não há cadastro separado de centros de custo: **o centro de custo é o próprio item do orçamento** (seção 4.3).
 - Cada mudança de cadastro e de etapa gera registro no histórico.
 
 ### 4.2 Plano de trabalho
@@ -127,15 +129,29 @@ Cada módulo abaixo corresponde a uma aba do protótipo. As regras são as valid
 
 ### 4.3 Orçamento (fluxo de caixa mensal)
 
-- Saldo inicial 0. O orçamento é uma planilha por mês, com verbas e itens de custo e com tipos e itens de receita. Cada célula tem três valores: orçado, realizado e pendente.
-- Cada item tem **período** (mês de início e de fim) e recorrência: mensal, única ou personalizada (valor por mês).
-- **Saldo por item e por verba** aparece junto à linha do item, calculado como orçado acumulado menos realizado acumulado. Não há quadro de saldo separado.
-- **Rendimentos** têm dois modos, escolhidos ao criar o item de receita: **somar** ao total de receitas, ou **reservar** até o fim do contrato. Reservado não entra no total de receitas e aparece em uma linha abaixo de Resultado (receitas − custos).
-- **Bloqueio de item:** quem tem `orc_edit` bloqueia um item com justificativa. O texto aparece como "Observação para o usuário" no aviso do item, e o lançamento nele fica impedido.
+**Vocabulário (01/12/2026):** o que o protótipo chamava de *verba* é a **rubrica de despesa**; o *item de custo* é o **centro de custo**; o *tipo de receita* é a **rubrica de receita**; o *item de receita* é o **centro de receita**. O centro de custo contábil e o item do orçamento são a mesma coisa (não existe cadastro separado de centros de custo).
+
+- Saldo inicial 0. O orçamento é uma planilha por mês, com rubricas de despesa e seus centros de custo e com rubricas de receita e seus centros de receita. Cada célula tem três valores: orçado, realizado e pendente.
+- **Código:** rubrica e centro de custo têm um **código opcional** (ex.: rubrica 3.1, centro de custo 3.1.2). O código ordena e numera a planilha e os relatórios; sem código, a numeração é automática (1, 1.1, 1.2…). A conta bancária é escolhida na rubrica e herdada pelos centros de custo.
+- Cada centro de custo tem **período** (mês de início e de fim) e recorrência: mensal, única ou personalizada (valor por mês).
+- **Saldo por centro de custo e por rubrica** aparece junto à linha, calculado como orçado acumulado menos realizado acumulado. Não há quadro de saldo separado.
+- **Rendimentos** têm dois modos, escolhidos ao criar o centro de receita: **somar** ao total de receitas, ou **reservar** até o fim do contrato. Reservado não entra no total de receitas e aparece em uma linha abaixo de Resultado (receitas − custos).
+- **Bloqueio de centro de custo:** quem tem `orc_edit` bloqueia com justificativa. O texto aparece como "Observação para o usuário" no aviso, e o lançamento nele fica impedido.
 - **Trava de mês:** quem tem `trava` fecha e reabre meses; mês travado não aceita lançamento nem alteração.
-- **Remanejamento** entre verbas é solicitado no lançamento e aprovado por quem tem `rem_aprova`.
-- **Documento a anexar no item:** ao criar um item de custo, quem cria escolhe quais documentos entram nos lançamentos dele e quais são obrigatórios. Os padrão são Nota fiscal / recibo, Comprovante de pagamento e Foto (sugestão inicial: NF e comprovante obrigatórios, foto opcional), e é possível acrescentar outros, como contrato ou termo de recebimento. O lançamento só é enviado com os obrigatórios anexados; os opcionais aparecem na lista de anexos mas não bloqueiam. Itens antigos, sem escolha, seguem a regra anterior (NF e comprovante obrigatórios; foto obrigatória só nas verbas que a exigem).
+- **Remanejamento** entre rubricas é solicitado no lançamento e aprovado por quem tem `rem_aprova`. Entre centros de custo da mesma rubrica o saldo é livre.
+- **Documentos a anexar no centro de custo:** quem cria escolhe quais documentos entram nos lançamentos dele e quais são obrigatórios. Os padrão são Nota fiscal / recibo, Comprovante de pagamento e Foto (sugestão inicial: NF e comprovante obrigatórios, foto opcional); os demais vêm do **catálogo de documentos comprobatórios** (seção 4.3a). O lançamento só é enviado com os obrigatórios anexados; os opcionais aparecem na lista de anexos mas não bloqueiam. Centros de custo antigos, sem escolha, seguem a regra anterior (NF e comprovante obrigatórios; foto obrigatória só nas rubricas que a exigem).
 - A planilha pode ser ampliada em tela cheia.
+
+### 4.3a Catálogos da empresa
+
+Valem para a empresa inteira (todos os projetos). Ficam em **Administração → Catálogos da empresa**; só quem tem `catalogo_edit` (coordenador e administrador) inclui e altera.
+
+- **Documentos comprobatórios:** lista única usada nos documentos exigidos dos centros de custo, nos componentes de mão de obra e na categoria do arquivo ao anexar. Já vem com Nota fiscal / recibo, Comprovante de pagamento, Foto (padrão dos lançamentos, não podem ser inativados), Holerite, Guia do FGTS Digital, DARF da DCTFWeb (INSS), Folha de ponto, RPA, Nota fiscal de serviço, comprovantes de vale-transporte e vale-refeição, boleto do plano de saúde, relatório de atividades, contrato e aviso/recibo de férias.
+- **Componentes de mão de obra:** encargos e benefícios com tipo, nome, cálculo padrão (valor fixo ou % do salário), se presta contas, documento que comprova e se é obrigatório. Já vem com INSS patronal, FGTS, RAT/FAP, Terceiros, provisões de 13º e de férias + 1/3, vale-transporte, vale-refeição/alimentação e plano de saúde (percentuais editáveis).
+- **Modelos de cargo:** um cargo completo (contrato, carga horária, salário, encargos, benefícios, documentos, funções). Ao criar um centro de custo de mão de obra, escolher um modelo preenche tudo; o cargo montado pode ser salvo como novo modelo.
+- **Reutilizar ou cadastrar:** os campos de nome e de documento sugerem o que está no catálogo; escolher um componente traz os padrões dele. Quem tem `catalogo_edit` pode digitar um nome novo: a linha mostra "novo: entra no catálogo ao salvar", e ele é incluído quando o centro de custo é salvo. Quem não tem a função só escolhe da lista (nome fora do catálogo é recusado).
+- **Cópia, não vínculo:** o centro de custo guarda uma cópia do que escolheu. Alterar ou inativar algo no catálogo vale para os próximos cadastros e não muda centros de custo, prestações ou lançamentos já feitos.
+- **Nada é apagado:** o que não se usa mais é inativado (some das sugestões) e pode ser reativado. Inclusões, alterações e inativações vão para o histórico de acessos e permissões.
 
 ### 4.4 Lançamentos e cotações
 
@@ -150,7 +166,7 @@ Cada módulo abaixo corresponde a uma aba do protótipo. As regras são as valid
 
 - Para cada ação, o responsável escreve o texto da prestação em editor com imagens e anexa documentos. Estados: rascunho, enviada, devolvida (com motivo) e aprovada.
 - **Relatório de execução:** o usuário com `rel_emite` escolhe a ação (ou todas) e o período. O relatório traz projeto, parceiro, instrumento e nº do processo; por ação, as metas (alvo, no período, acumulado), a lista de atividades com presença, fotos e documentos, e o texto da prestação. Antes de emitir, avisa o que está sem comprovação. Saída: PDF.
-- O lançamento tem um campo opcional de ação; o relatório inclui uma seção de gastos por ação (valor realizado no período, por verba e item) para os lançamentos que indicam a ação.
+- O lançamento tem um campo opcional de ação; o relatório inclui uma seção de gastos por ação (valor realizado no período, por rubrica e centro de custo) para os lançamentos que indicam a ação.
 
 ### 4.6 Calendário, atendidos e turmas
 
@@ -165,8 +181,8 @@ Cada módulo abaixo corresponde a uma aba do protótipo. As regras são as valid
 
 O staff são os recursos diretos do projeto. A equipe nasce no orçamento, é cadastrada na aba Equipe e a prestação de contas dela alimenta o orçamento.
 
-- **Rubrica:** todo item do orçamento pode ter uma rubrica (texto com sugestões das já usadas), para relatórios por rubrica. Em itens de mão de obra ela é obrigatória.
-- **Item de mão de obra (criado pelo coordenador no Orçamento):** cargo/função, quantidade, tipo de contrato (CLT, diarista, PJ, autônomo/RPA, bolsista, estagiário, outro), carga horária diária, semanal e mensal, funções, ações do plano que o cargo realiza e observações. Tem uma lista de componentes: **salário** (sempre presente e sempre prestado), **encargos** (valor fixo ou % do salário), **benefícios** (valor) e **documentos** sem valor (ex.: folha de ponto, relatório de atividades). Para cada componente o coordenador marca se **presta contas mensalmente**, qual **documento** deve ser anexado e se ele é **obrigatório**. O valor mensal do item é calculado: quantidade × (salário + encargos + benefícios). Cotações não se aplicam.
+- **Rubrica:** o cargo fica dentro de uma rubrica de despesa (ex.: 3.3 Mão de obra), que serve aos relatórios por rubrica. Não há campo de rubrica separado no cargo.
+- **Centro de custo de mão de obra (criado pelo coordenador no Orçamento):** pode começar de um **modelo de cargo** do catálogo; cargo/função, quantidade, tipo de contrato (CLT, diarista, PJ, autônomo/RPA, bolsista, estagiário, outro), carga horária diária, semanal e mensal, funções, ações do plano que o cargo realiza e observações. Tem uma lista de componentes: **salário** (sempre presente e sempre prestado), **encargos** (valor fixo ou % do salário), **benefícios** (valor) e **documentos** sem valor (ex.: folha de ponto, relatório de atividades). Nomes e documentos vêm dos catálogos da empresa (seção 4.3a). Para cada componente o coordenador marca se **presta contas mensalmente**, qual **documento** deve ser anexado e se ele é **obrigatório**. O valor mensal do item é calculado: quantidade × (salário + encargos + benefícios). Cotações não se aplicam.
 - **Pessoas (aba Equipe):** cada item de mão de obra aparece como cargo; cadastra-se a pessoa na vaga (nome, admissão, desligamento, ações que pode realizar, observações). Não é possível ocupar mais vagas que a quantidade do item, reduzir a quantidade abaixo das ocupadas ou tirar a marca de mão de obra de um item com pessoas.
 - **Documentos pessoais protegidos:** identidade/CPF, comprovante de endereço, escolaridade, contrato/CTPS, certificados e outros. Ficam em área protegida, como os dados dos atendidos: só quem tem a função `staff_dados` consulta, com senha, e cada consulta e cada arquivo aberto vão para o registro de acessos. A função aparece na tela de gestão de acessos (Perfis e funções).
 - **Prestação mensal (aba Equipe):** escolhe-se o mês; a tela traz os cargos e, em cada um, as pessoas ativas no mês. Para cada pessoa: (1) situação no mês (trabalhando, férias, afastado por atestado, afastado pelo INSS, licença, outra), com período e documento quando não está trabalhando; (2) data do pagamento; (3) valor pago de cada componente programado para prestação (ou "não houve", com explicação); (4) anexos conforme programado no item, com indicação dos obrigatórios que faltam; (5) ao fim, **salário líquido**, **total de outros ganhos** e **total de encargos e despesas**.
@@ -182,7 +198,7 @@ O staff são os recursos diretos do projeto. A equipe nasce no orçamento, é ca
 
 ### 4.7a Layout da interface
 
-- **Barra lateral escura** com ícones, fixa à esquerda: Projetos; dentro de um projeto, as telas agrupadas em Gestão, Execução e Controle (com contadores de pendência); Administração para quem tem permissão. No celular ela vira menu que abre e fecha.
+- **Barra lateral escura** com ícones, fixa à esquerda: Projetos; dentro de um projeto, as telas agrupadas em Gestão, Execução e Controle (com contadores de pendência); Administração para quem tem permissão (Catálogos da empresa para `catalogo_edit`; Acessos e armazenamento para `acessos_admin`). No celular ela vira menu que abre e fecha.
 - **Topo** com busca (projetos, telas do projeto e administração), o nome do usuário, o botão **Sair** e, só para quem administra acessos, a troca de perfil ("Ver como", só no protótipo, para demonstrar as permissões).
 - **Entrada (login):** sem sessão, só aparece a tela de login (e-mail e senha, mostrar/ocultar senha, "Esqueci a senha" orienta a pedir ao administrador). Erro de e-mail ou senha mostra a mesma mensagem, sem revelar se o e-mail existe. Após 5 senhas erradas o acesso é bloqueado até o administrador gerar nova senha ("Nova senha" em Usuários). Usuário inativo não entra. Senha provisória (usuário novo ou redefinida) obriga a definir nova senha no primeiro acesso (mínimo 8 caracteres, letras e números, diferente da provisória). Entrada, saída, tentativa errada, bloqueio e troca de senha vão para o Histórico de acessos e permissões. No protótipo as contas de demonstração aparecem na tela com a senha fixa 1234; no sistema real o login é o do Portal Processos (seção 2.1) e essas telas de senha são as do portal.
 - **Cabeçalho da página** com trilha de navegação (Projetos / projeto / tela), título e dados do projeto.
@@ -195,12 +211,12 @@ O staff são os recursos diretos do projeto. A equipe nasce no orçamento, é ca
 - **Nome padrão:** todo arquivo salvo recebe `<nº do processo>_<ddmmaaaaHHMM>_<nome original>` (por exemplo `004512_251120261412_nota.pdf`). O número do processo entra sem o ano na frente (2026/004512 vira 004512), porque a data completa vem logo depois; se o projeto não tiver nº de processo, usa o código do projeto. O nome inteiro tem no máximo 80 caracteres: o trecho do nome original é cortado, preservando a extensão, e acentos e caracteres especiais são trocados por letras simples e sublinhado.
 - **Imagens:** o navegador reduz para no máximo 1600 px no lado maior, JPEG com qualidade 75%, **mantendo os metadados (EXIF)**.
 - **PDFs e outros arquivos** não são barrados por tamanho; o usuário não precisa fazer nada. A otimização de PDF grande, se necessária, é feita no servidor.
-- **Destinos:** a tela de Administração cadastra vários destinos dos tipos Supabase Storage, Google Drive e bucket S3-compatível, cada um com seus parâmetros e modelo de pastas (`{processo}`, `{ano}`, `{mes}`, `{ano-mes}`, `{verba}`, `{item}`, `{acao}`).
+- **Destinos:** a tela de Administração cadastra vários destinos dos tipos Supabase Storage, Google Drive e bucket S3-compatível, cada um com seus parâmetros e modelo de pastas (`{processo}`, `{ano}`, `{mes}`, `{ano-mes}`, `{verba}` (rubrica), `{item}` (centro de custo), `{acao}`).
 - Um destino só vira **principal** ou **cópia de segurança** depois de passar no teste de conexão. O arquivo grava o destino onde foi salvo; trocar o principal não move os antigos.
 - Chaves e senhas ficam só no servidor, nunca no navegador.
 - **Fluxo de anexo:** o usuário escolhe o(s) arquivo(s), confere a categoria e clica em **Enviar**; só então o arquivo entra na lista. Arquivo escolhido e não enviado impede salvar o lançamento (aviso na tela). Vale para lançamentos, documentos do projeto, plano de trabalho e patrimônio.
 - **Abrir e baixar:** no sistema real o arquivo fica no destino configurado e é aberto por link assinado de curta duração, gerado no servidor após conferir a permissão do usuário. PDF e imagem abrem no próprio navegador; há botão de baixar. No protótipo só o nome é guardado.
-- **ZIP de comprovantes:** gerado no servidor, por período e verba, com pastas por verba e item e um índice (planilha) que liga cada arquivo ao lançamento.
+- **ZIP de comprovantes:** gerado no servidor, por período e rubrica, com pastas por rubrica e centro de custo e um índice (planilha) que liga cada arquivo ao lançamento.
 
 ## 5. Modelo de dados
 
@@ -215,9 +231,11 @@ Tabelas relacionais no PostgreSQL, com chave primária `id` (uuid), `criado_em`,
 | Projeto | `projetos` | nome, parceiro, instrumento, nº do processo, início, fim, etapa, ativo, valores totais | — |
 | Projeto | `projeto_historico` | tipo, de, para, justificativa | projetos |
 | Projeto | `projeto_codigos`, `projeto_documentos` | rótulo, valor; arquivo | projetos; `arquivos` |
-| Orçamento | `itens` (campo `rubrica`) | rubrica em todos os itens | — |
-| Orçamento | `itens_mao_obra` | item_id, cargo, quantidade, tipo de contrato, carga horária diária/semanal/mensal, funções, observações | itens (1:1) |
-| Orçamento | `itens_mao_obra_componentes` | tipo (salário, encargo, benefício, documento), nome, valor, é percentual, presta contas, documento exigido, obrigatório | itens_mao_obra |
+| Orçamento | `itens_mao_obra` | item_id (centro de custo), cargo, quantidade, tipo de contrato, carga horária diária/semanal/mensal, funções, observações | itens (1:1) |
+| Orçamento | `itens_mao_obra_componentes` | tipo (salário, encargo, benefício, documento), nome (copiado do catálogo), componente_catalogo_id, valor, é percentual, presta contas, documento_id + nome do documento (copiados), obrigatório | itens_mao_obra; catálogos |
+| Catálogo | `catalogo_documentos` | nome, padrão (NF, comprovante, foto), ativo | — (empresa inteira) |
+| Catálogo | `catalogo_componentes` | tipo (encargo, benefício), nome, é percentual, valor padrão, presta contas, documento_id, obrigatório, ativo | catalogo_documentos |
+| Catálogo | `modelos_cargo`, `modelos_cargo_componentes` | nome, cargo, contrato, carga horária, funções, ativo; componentes como acima | catálogos |
 | Orçamento | `itens_mao_obra_acoes` | ação | itens_mao_obra; acoes |
 | Equipe | `equipe` | nome, item_id (cargo), admissão, desligamento, observações | itens |
 | Equipe | `equipe_acoes` | ação | equipe; acoes |
@@ -225,14 +243,14 @@ Tabelas relacionais no PostgreSQL, com chave primária `id` (uuid), `criado_em`,
 | Equipe | `equipe_prestacao` | pessoa, mês, situação, período, motivo, data do pagamento, salário líquido, outros ganhos, encargos e despesas, observação, lancamento_id | equipe; lancamentos |
 | Equipe | `equipe_prestacao_itens` | prestação, componente, valor pago, sem pagamento; anexos por componente | equipe_prestacao; `arquivos` |
 | Projeto | `contas` | banco, agência, conta, observações, ativa | projetos |
-| Projeto | `centros_custo` | codigo, descricao, ativo | projetos |
 | Plano | `acoes` | codigo, nome, tipo | projetos |
 | Plano | `metas` | nome, indicador, alvo | ações |
-| Orçamento | `verbas` | nome, tipo (custo ou receita) | projetos |
-| Orçamento | `itens_orcamento` | nome, recorrência, valor, mês inicial e final, conta, centro de custo, exige cotação, documentos a anexar (lista; cada um obrigatório ou opcional), modo de rendimento (somar ou reservar), bloqueio (quando, quem, justificativa) | verbas |
+| Orçamento | `rubricas` | código (opcional), nome, tipo (despesa ou receita), conta, exige foto | projetos |
+| Orçamento | `itens_orcamento` (na tela: centro de custo / centro de receita) | código (opcional), nome, recorrência, valor, mês inicial e final, conta, exige cotação, modo de rendimento (somar ou reservar), bloqueio (quando, quem, justificativa) | rubricas |
+| Orçamento | `itens_orcamento_documentos` | item, documento_id, nome do documento (copiado), obrigatório | itens_orcamento; catalogo_documentos |
 | Orçamento | `item_valores_mes` | item_id, mês, valor orçado | itens |
 | Orçamento | `meses_travados` | projeto_id, mês, travado_por, quando | projetos |
-| Orçamento | `remanejamentos` | verba origem, verba destino, valor, situação, aprovado_por | verbas |
+| Orçamento | `remanejamentos` | rubrica origem, rubrica destino, valor, situação, aprovado_por | rubricas |
 | Lançamentos | `prestadores` | nome, documento, avaliação média | `avaliacoes_prestador` |
 | Lançamentos | `lancamentos` | item_id, mês, valor, data, prestador_id, situação, motivo da devolução, justificativa sem 3 orçamentos, ação_id (opcional) | itens; prestadores |
 | Lançamentos | `cotacoes` | lançamento ou item, fornecedor, preço, escolhida | lançamentos; `arquivos` |
@@ -256,7 +274,7 @@ Tabelas relacionais no PostgreSQL, com chave primária `id` (uuid), `criado_em`,
 
 **Regras do banco**
 
-- **Saldos são calculados**, não gravados: visões (views) somam orçado e realizado por item, verba e mês.
+- **Saldos são calculados**, não gravados: visões (views) somam orçado e realizado por centro de custo, rubrica e mês.
 - **Permissão por linha (RLS):** cada tabela com `projeto_id` só devolve linhas de projetos liberados ao usuário e só se o perfil tiver a função correspondente.
 - **Integridade:** lançamento em mês travado, item bloqueado ou projeto em encerramento é recusado pelo banco (gatilho), não só pela tela.
 - **Dados protegidos de alunos** ficam em tabela separada, com RLS própria e log de leitura.
@@ -318,7 +336,7 @@ Cada fase só é liberada para o próximo passo quando passar nos testes abaixo,
 | 3 · LGPD | Cada leitura de dado protegido (atendidos e documentos pessoais da equipe) aparece no log | Consulta ao log após o roteiro |
 | 4 · Relatórios e auditoria | Relatório por ação e período bate com o calendário; ZIP traz todos os comprovantes e um índice correto | Comparar com a prestação entregue ao parceiro |
 
-**Testes do protótipo:** `prototipo/testar.sh` roda os testes de navegador que provam as regras já aceitas (anexos, cotações, documentos do item, relatório, armazenamento, atendidos, orçamento, equipe). Eles servem de roteiro para os testes automatizados do sistema real.
+**Testes do protótipo:** `prototipo/testar.sh` roda os testes de navegador que provam as regras já aceitas (anexos, cotações, documentos do centro de custo, relatório, armazenamento, atendidos, orçamento, equipe, login, catálogos e vocabulário). Eles servem de roteiro para os testes automatizados do sistema real.
 
 **Qualidade contínua:** testes automatizados das regras de saldo, trava e permissão; revisão de código antes de cada entrega; migrações testadas em homologação antes da produção; backup conferido antes de cada migração.
 
@@ -347,11 +365,11 @@ Decididas: Supabase como hospedagem, módulo dentro do portal com o mesmo login,
 
 ## 10. Integração com RM e Fluig (proposta, fase opcional)
 
-A ideia: as compras feitas no RM e no Fluig para um centro de custo aparecem dentro do item do orçamento que usa esse mesmo centro de custo, com nº da OC, nº da NF, itens, quantidades e preços. É viável, mas depende de como o RM é acessado, então fica como fase opcional depois da fase 2.
+A ideia: as compras feitas no RM e no Fluig para um centro de custo aparecem dentro do centro de custo do orçamento com o mesmo código, com nº da OC, nº da NF, itens, quantidades e preços. É viável, mas depende de como o RM é acessado, então fica como fase opcional depois da fase 2.
 
 - **Somente leitura:** o sistema lê o RM; não grava nada nele.
 - **Tabela `compras_erp`:** guarda cada compra importada (origem RM ou Fluig, nº da OC, nº da NF, fornecedor, data, centro de custo, situação) e `compras_erp_itens` (descrição, quantidade, preço unitário, total).
-- **Ligação com o orçamento:** pelo código do centro de custo do item. Se o mesmo centro de custo atende mais de um item, o usuário escolhe a qual item cada compra pertence.
+- **Ligação com o orçamento:** pelo código do centro de custo (o código do item do orçamento). Sem código igual, o usuário escolhe a qual centro de custo cada compra pertence.
 - **Sem lançamento automático:** a compra aparece no item como "disponível para vincular"; o usuário a transforma em lançamento (com OC, NF e itens preenchidos) e segue o fluxo normal de análise. Assim o controle de saldo e aprovação não é contornado.
 - **Importação periódica** por função de servidor, com registro do que entrou, do que mudou e do que foi cancelado no RM.
 - **Depende da TI:** versão do RM, banco (SQL Server ou Oracle), se há serviços web ou API REST habilitados, forma de acesso de fora da rede da empresa e um usuário somente leitura. O Fluig costuma expor API REST e consultas (datasets), mas o vínculo entre o processo do Fluig e a OC do RM precisa ser confirmado.

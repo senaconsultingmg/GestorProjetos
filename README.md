@@ -1,6 +1,6 @@
 # Gestor de Projetos
 
-Módulo **Projetos e Obras** do Portal Processos (React + TypeScript + Tailwind CSS + PostgreSQL/Supabase).
+Módulo **Gestão de Projetos e Parcerias** (antes "Projetos e Obras") do Portal Processos (React + TypeScript + Tailwind CSS + PostgreSQL/Supabase).
 
 - [`docs/ESPECIFICACAO.md`](docs/ESPECIFICACAO.md): especificação funcional e técnica (escopo, arquitetura, permissões, regras, modelo de dados, segurança, fases e testes).
 - [`docs/IMPLEMENTACAO.md`](docs/IMPLEMENTACAO.md): plano de implementação (pilha, proteções, fases e critérios de aceite).

@@ -1,4 +1,4 @@
-# Plano de implementação — Projetos e Obras (React + TypeScript + Tailwind + PostgreSQL/Supabase)
+# Plano de implementação — Gestão de Projetos e Parcerias (React + TypeScript + Tailwind + PostgreSQL/Supabase)
 
 Versão de 30/11/2026. Este documento diz **como** construir o que `ESPECIFICACAO.md` diz **o quê**. Ele foi escrito para ser executado por outro modelo (ou pessoa) **fase por fase, sem precisar adivinhar**. Quando algo aqui não bastar, a regra é: **parar e perguntar ao dono do produto**, nunca inventar regra de negócio.
 
@@ -42,7 +42,7 @@ Fixe as versões no `package.json` (sem `^`) e atualize só de propósito.
 2. **O banco é a última linha de defesa.** Toda regra crítica existe **no Postgres**, não só na tela:
    - RLS ligada em **todas** as tabelas do esquema `projetos`, sem exceção; nenhuma política `using (true)`.
    - Gravações com várias etapas ou com regra de negócio (lançar, enviar/aprovar prestação, remanejar, travar mês, salvar prestação da equipe) são **funções SQL (`rpc`)**, chamadas pelo front. O front nunca grava diretamente nessas tabelas.
-   - Restrições (`check`, `unique`, FK, `not null`) e gatilhos para: mês travado, item bloqueado, saldo de verba, vagas da equipe, documentos obrigatórios no envio, estados válidos (máquina de estados).
+   - Restrições (`check`, `unique`, FK, `not null`) e gatilhos para: mês travado, centro de custo bloqueado, saldo de rubrica, vagas da equipe, documentos obrigatórios no envio, estados válidos (máquina de estados).
 3. **Dinheiro**: `numeric(14,2)` no banco; no TypeScript, **centavos inteiros** (`type Centavos = number & {__brand:'Centavos'}`), convertidos só em `src/lib/dinheiro.ts`. Proibido somar `number` de reais em ponto flutuante.
 4. **Meses**: `date` no dia 1 (`2026-11-01`) no banco; no front, tipo `Mes = '2026-11'` com funções em `src/lib/mes.ts`.
 5. **Nada é apagado**: sem `delete` nas tabelas de negócio; usar `ativo`/`situacao` + histórico. Gatilho genérico de auditoria (`projetos.auditoria`) grava quem, quando, antes e depois.
@@ -88,7 +88,7 @@ docs/  prototipo/            (já existem)
 .github/workflows/ci.yml
 ```
 
-Regras: nomes de domínio em português (`lancamento`, `verba`, `itemOrcamento`); código genérico em inglês do ecossistema (hooks, props). Um módulo não importa telas de outro; compartilha só `lib/`, `ui/`, `acesso/`.
+Regras: nomes de domínio em português (`lancamento`, `rubrica`, `itemOrcamento` — na tela "centro de custo"); código genérico em inglês do ecossistema (hooks, props). Um módulo não importa telas de outro; compartilha só `lib/`, `ui/`, `acesso/`.
 
 ## 6. Padrão visual (Tailwind)
 
@@ -127,7 +127,7 @@ Cada fase termina com: CI verde, demonstração ao dono do produto em homologaç
 | P0.6 | `ui/` e `Shell` com os tokens | página de vitrine dos componentes; comparação visual com o protótipo aprovada |
 | P0.7 | Login (Supabase Auth), sessão, `usePode()`, rota protegida, seletor de projeto | Playwright: entra, sai, perfil sem função não vê a aba |
 | P0.8 | CI no GitHub Actions; projeto na Vercel; variáveis `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` | PR roda tudo; *preview* da Vercel abre o login |
-| P0.9 | Link "Projetos e Obras" no menu do portal (alteração mínima em `app_code`, com backup antes, como o portal já faz) | Do portal, um clique abre o módulo |
+| P0.9 | Link "Gestão de Projetos e Parcerias" no menu do portal (alteração mínima em `app_code`, com backup antes, como o portal já faz) | Do portal, um clique abre o módulo |
 | P0.10 | Decidir e criar homologação (pendência I2) | Migrações aplicadas em homologação pelo CI |
 
 ### F1 — Base: projeto, plano de trabalho, orçamento, acessos
@@ -135,16 +135,17 @@ Cada fase termina com: CI verde, demonstração ao dono do produto em homologaç
 | # | Tarefa | Pronto quando |
 | --- | --- | --- |
 | F1.1 | Tabelas e RPCs de projeto e etapas (elaboração, parametrização, execução, encerramento), versões e histórico | pgTAP das transições; concluir etapa exige o checklist da especificação 4.1 |
-| F1.2 | Telas: lista de projetos (ativos/inativos), cadastro em etapas, dados do recebimento, contas, centros de custo, critérios da auditoria | equivalente ao protótipo (aba Cadastro) |
+| F1.2 | Telas: lista de projetos (ativos/inativos), cadastro em etapas, dados do recebimento, contas, critérios da auditoria | equivalente ao protótipo (aba Cadastro) |
 | F1.3 | Plano de trabalho: ações (tipos), metas, indicadores | equivalente à aba Plano de trabalho |
-| F1.4 | Orçamento: verbas, itens (mensal/único/personalizado), receitas, rendimentos, **rubrica**, bloqueio de item, trava de mês, remanejamento, nova versão ao alterar em execução | pgTAP: trava, bloqueio, item abaixo do já lançado, versão; tela = planilha do protótipo com ampliação |
+| F1.4 | Orçamento: rubricas de despesa e de receita (com código), centros de custo e de receita (com código; mensal/único/personalizado), rendimentos, bloqueio de centro de custo, trava de mês, remanejamento, nova versão ao alterar em execução | pgTAP: trava, bloqueio, item abaixo do já lançado, versão; tela = planilha do protótipo com ampliação |
 | F1.5 | Item de mão de obra (somente o **cadastro** do item: cargo, quantidade, contrato, carga horária, componentes com presta contas/documento/obrigatório, funções, ações) e cálculo do valor mensal | valor mensal = quantidade × (salário + encargos + benefícios), testado em SQL e no front |
+| F1.5a | Catálogos da empresa: documentos comprobatórios, componentes de mão de obra e modelos de cargo (tabelas `catalogo_*` e `modelos_cargo*`, função `catalogo_edit`, tela Administração → Catálogos, sugestões nos formulários, inclusão de novo ao salvar, cópia no centro de custo, inativar) | pgTAP: só `catalogo_edit` inclui; nome fora do catálogo recusado para os demais; alterar o catálogo não muda centro de custo existente; tela = protótipo |
 | F1.6 | Administração de acessos: usuários do portal, perfis e funções, escopo por projeto, histórico | equivalente à tela Acessos; toda alteração registrada |
 | **Portão F1** | Totais do orçamento iguais à planilha real de 1 projeto; cada perfil vê só o permitido (inclusive pela API) | |
 
 ### F2 — Dinheiro e arquivos (subfases na ordem)
 
-- **F2a Lançamentos e prestação mensal**: lançamento (rascunho, lançado, aprovado, devolvido), documentos exigidos do item, cotações (3 orçamentos, justificativa, dispensa pelo item, cotação por medição), saldo da verba, análise e parecer, prestação do mês (enviar/aprovar), prestadores e avaliação, relatório mensal em texto.
+- **F2a Lançamentos e prestação mensal**: lançamento (rascunho, lançado, aprovado, devolvido), documentos exigidos do item, cotações (3 orçamentos, justificativa, dispensa pelo item, cotação por medição), saldo da rubrica, análise e parecer, prestação do mês (enviar/aprovar), prestadores e avaliação, relatório mensal em texto.
 - **F2b Arquivos**: Edge Function de envio (nome padrão, imagem reduzida já no navegador, destino principal + cópia), links assinados, tela de destinos (Storage, Drive, S3) com teste de conexão, ZIP de comprovantes.
 - **F2c Equipe (staff)**: pessoas nas vagas, documentos pessoais protegidos (`staff_dados`, senha/registro — no sistema real a "senha" vira **reautenticação** do usuário), prestação mensal por pessoa (situação, valores, documentos programados, líquido, outros ganhos, encargos), lançamento automático com o **salário líquido**, envio/análise por pessoa.
 - **F2d Prestação por ação e relatório de execução** (PDF na Edge Function `relatorios`).

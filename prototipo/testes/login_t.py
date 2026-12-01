@@ -19,7 +19,7 @@ with sync_playwright() as p:
     # demonstração: usar conta
     pg.click('[data-a=lg-usar][data-id=gestor]'); ok(pg.input_value('#lgm').startswith('marcos.lima'),'conta de demonstração preenche o e-mail')
     pg.fill('#lgs','1234'); pg.click('#lgf button[type=submit]'); pg.wait_for_selector('#side')
-    ok(not pg.is_visible('#vc'),'perfil comum não vê "Ver como"')
+    ok(not pg.is_visible('#vercomo'),'perfil comum não vê "Ver como"')
     ok('Marcos Lima' in pg.inner_text('#unm'),'nome na barra superior')
     ok(pg.locator('[data-a=acessos]').count()==0,'sem menu de administração')
     pg.click('#sair'); ok(pg.is_visible('#lgf') and not pg.is_visible('#side'),'Sair volta ao login')
@@ -29,7 +29,7 @@ with sync_playwright() as p:
     login(pg,'paula.reis@instituto.org.br','1234'); ok('bloqueado' in pg.inner_text('#lge'),'senha certa não entra enquanto bloqueado')
     # admin: ver como, novo usuário, primeiro acesso, desbloqueio
     login(pg,'admin.do.portal@instituto.org.br','1234'); pg.wait_for_selector('#role')
-    ok(pg.is_visible('#vc'),'administrador vê "Ver como"')
+    ok(pg.is_visible('#vercomo'),'administrador vê "Ver como"')
     pg.select_option('#role','coord'); ok('vendo como' in pg.inner_text('#unm'),'indica que está vendo como outro perfil')
     pg.select_option('#role','adm')
     pg.click('[data-a=acessos]'); pg.click('[data-a=user-reset][data-id=analista]')

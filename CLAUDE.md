@@ -1,6 +1,6 @@
 # GestorProjetos — contexto para quem continuar o trabalho
 
-Módulo **Projetos e Obras** do Portal Processos (Sena Consulting). Estado em 30/11/2026: **especificação e protótipo em validação com o dono do produto; código do sistema real ainda não iniciado.** O próximo passo é a fase **P0 — Preparação** de `docs/IMPLEMENTACAO.md`; as pendências para começar estão na seção 10 dele.
+Módulo **Gestão de Projetos e Parcerias** (antes "Projetos e Obras") do Portal Processos (Sena Consulting). Estado em 01/12/2026: **especificação e protótipo em validação com o dono do produto; código do sistema real ainda não iniciado.** O próximo passo é a fase **P0 — Preparação** de `docs/IMPLEMENTACAO.md`; as pendências para começar estão na seção 10 dele.
 
 ## Leia nesta ordem antes de qualquer mudança
 
@@ -24,6 +24,7 @@ prototipo/
     e_forms.js              formulários (lançamento, item do orçamento, atendidos…)
     g_staff.js              equipe (staff): item de mão de obra, pessoas, prestação mensal
     h_login.js              login simulado: entrar, primeiro acesso, bloqueio, sair
+    i_catalogo.js           catálogos da empresa: documentos, componentes de mão de obra, modelos de cargo
     f_actions.js            eventos (cliques, mudanças, envio de arquivos)
     z_tail.html
   construir.sh            junta a fonte e confere a sintaxe
@@ -33,6 +34,9 @@ prototipo/
 
 ## Pilha alvo
 React + TypeScript + Tailwind + PostgreSQL no Supabase, dentro do Portal Processos e com o mesmo login; cadastros de empresas, usuários, grupos, setores e papéis vêm do portal (seção 2.1). Regras críticas (saldos, travas de mês, permissões, cotações, documentos obrigatórios, vagas da equipe) também no banco (RLS, restrições, funções), não só na tela.
+
+## Vocabulário
+Na tela: **rubrica de despesa** (no código `verba`), **centro de custo** (no código `item`), **rubrica de receita** e **centro de receita**. Os nomes internos do protótipo não foram renomeados de propósito; no sistema real use `rubricas` e `itens_orcamento`.
 
 ## Como trabalhar
 - Português do Brasil em tudo que o usuário vê, nas mensagens e nos commits.
