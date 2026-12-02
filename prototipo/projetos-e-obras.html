@@ -1994,8 +1994,12 @@ function exportarProjeto(){
  if(!has('proj_exportar'))return;
  if(!D.uid)D.uid=novoUid();
  const nome='projeto_'+slugA(D.nome)+'_v'+D.ver+'_'+HOJE+'.xlsx',b=xlsxBlob(expPlanilhas(D));
- const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
- reg('Planilha','Projeto exportado para Excel ('+LAYOUT+' v'+LAYOUT_V+'): '+nome);toast('Planilha gerada: '+nome);
+ const fim=()=>{reg('Planilha','Projeto exportado para Excel ('+LAYOUT+' v'+LAYOUT_V+'): '+nome);toast('Planilha gerada: '+nome)};
+ const local=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);fim()};
+ /* publicado no claude.ai: o download passa pelo recurso "downloads" da página; aberto como arquivo local, link direto */
+ if(window.claude&&typeof window.claude.use==='function'){window.claude.use('downloads').then(dl=>{if(!dl){local();return}
+  dl.save({filename:nome,data:b}).then(fim).catch(e=>{if(e&&e.code==='declined')toast('Download cancelado.');else if(e&&e.code==='rate_limited')toast('Já há um download aguardando confirmação.');else toast('Não foi possível baixar aqui ('+(e&&e.code||'erro')+').')})}).catch(local)}
+ else local();
 }
 const novoUid=()=>'prj-'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 
