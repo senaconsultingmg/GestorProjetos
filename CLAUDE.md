@@ -27,6 +27,8 @@ prototipo/
     i_catalogo.js           catálogos da empresa: documentos, componentes de mão de obra, modelos de cargo
     j_rescisao.js           desligamento, prestação da rescisão e lista de desligados
     k_planilha.js           exportação e importação do projeto em Excel (layout normalizado v0.2), leitor/gerador de .xlsx
+    l_exemplos.js           projetos de exemplo P3–P5 (derivados do P1) e dados completos da Horta (P2, encerrado)
+    m_compartilhado.js      teste com várias pessoas: dados salvos no claude.ai (capacidade db da página publicada)
     f_actions.js            eventos (cliques, mudanças, envio de arquivos)
     z_tail.html
   construir.sh            junta a fonte e confere a sintaxe
@@ -45,7 +47,7 @@ Na tela: **rubrica de despesa** (no código `verba`), **centro de custo** (no c�
 - Português do Brasil em tudo que o usuário vê, nas mensagens e nos commits.
 - Mudou comportamento? Na mesma mudança: edite `prototipo/fonte/`, rode `prototipo/testar.sh`, atualize `docs/ESPECIFICACAO.md`, `docs/DECISOES.md` (se for decisão) e acrescente uma linha em `docs/HISTORICO.md`.
 - Ideia nova do dono do produto: analise e responda; **implemente só quando ele mandar**.
-- O protótipo simplifica de propósito: dados em memória, só nomes de arquivos, senha fixa `1234` nas áreas protegidas, hoje = 23/11/2026. Não leve essas simplificações para o sistema real.
+- O protótipo simplifica de propósito: dados em memória (no protótipo **publicado**, salvos no armazenamento da página no claude.ai e compartilhados entre os testadores; botão "Reiniciar dados de teste" em Acessos), só nomes de arquivos, senha fixa `1234` nas áreas protegidas, hoje = 23/11/2026. Não leve essas simplificações para o sistema real.
 - Nada é apagado de verdade nos dados do negócio (histórico e log de acesso); seção 6 da especificação.
 - Commits terminam com as linhas de coautoria combinadas na sessão.
 

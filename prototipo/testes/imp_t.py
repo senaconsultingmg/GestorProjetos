@@ -21,7 +21,7 @@ COMPARA="(()=>{const a=expTabelas(PROJ.find(p=>p.id==='P1')),b=expTabelas(PROJ.f
 with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(accept_downloads=True); pg=ctx.new_page(); pg.set_viewport_size({'width':1360,'height':950})
     pg.on('pageerror',lambda e:errs.append('PAGEERR '+str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
-    pg.goto(HTML); entrar(pg,'adm'); pg.click('[data-a=abrir] >> nth=0')
+    pg.goto(HTML); entrar(pg,'adm'); N0=pg.evaluate('PROJ.length'); pg.click('[data-a=abrir] >> nth=0')
     with pg.expect_download() as dl: pg.click('[data-a=exportar]')
     X=SHOTS+'/exp.xlsx'; dl.value.save_as(X); ok(dl.value.suggested_filename.startswith('projeto_escola_de_futebol'),'exporta: '+dl.value.suggested_filename)
     wb=openpyxl.load_workbook(X); ok(len(wb.sheetnames)==27 and wb.sheetnames[1]=='controle','27 abas (leia_me + 26 tabelas)')
@@ -32,7 +32,7 @@ with sync_playwright() as p:
     t=ler(pg,X); ok('conferido' in t and 'mesma chave' in t,'arquivo conferido e duplicado detectado')
     pg.click('[data-a=imp-aplicar]'); ok('Confirme' in pg.inner_text('#le'),'criar outro exige confirmação')
     pg.check('#impc'); pg.click('[data-a=imp-aplicar]'); pg.wait_for_timeout(150)
-    ok(pg.evaluate("PROJ.length")==3,'projeto novo criado')
+    ok(pg.evaluate("PROJ.length")==N0+1,'projeto novo criado')
     ok(pg.evaluate("D.nome").startswith('Escola de Futebol Bairro Esperança (importado'),'nome do novo projeto sinaliza importação')
     ok(pg.evaluate(COMPARA%'Escola de Futebol Bairro Esperança (importado')==[],'ida e volta sem perda (todas as tabelas iguais)')
     ok(pg.evaluate("D.uid!==PROJ[0].uid"),'projeto novo tem chave própria')
@@ -56,7 +56,7 @@ with sync_playwright() as p:
     al0=pg.evaluate("PROJ[0].alunos.length"); v0=pg.evaluate("PROJ[0].ver")
     ler(pg,X3); pg.check('[name=impm][value=atualizar]'); pg.fill('#impmot','Ajuste do orçamento'); pg.fill('#impconf','Escola de Futebol Bairro Esperança'); pg.click('[data-a=imp-aplicar]'); pg.wait_for_timeout(150)
     ok(pg.evaluate("PROJ[0].verbas[0].itens[0].mensal['2027-01']")==900,'atualização aplicada')
-    ok(pg.evaluate("PROJ[0].ver")==v0+1 and pg.evaluate("PROJ.length")==3,'nova versão, sem projeto novo')
+    ok(pg.evaluate("PROJ[0].ver")==v0+1 and pg.evaluate("PROJ.length")==N0+1,'nova versão, sem projeto novo')
     ok(pg.evaluate("PROJ[0].alunos.length")==al0,'áreas fora da planilha mantidas (atendidos)')
     ok(pg.evaluate("IMPBK.length")==1,'cópia de segurança guardada')
     # restaurar
@@ -70,7 +70,7 @@ with sync_playwright() as p:
         r,h=acha(wb['valores_mes'],'centro_id','I2'); r[h.index('mes')].value='2030-01'
     X5=SHOTS+'/exp5.xlsx'; edita(X,X5,f3); t=ler(pg,X5)
     ok('impedem' in t and 'V99' in t and 'fora do período' in t,'erros por aba e linha, nada gravado'); pg.click('.mb [data-a=fechar]')
-    ok(pg.evaluate("PROJ.length")==3,'nada gravado com erro')
+    ok(pg.evaluate("PROJ.length")==N0+1,'nada gravado com erro')
     pg.screenshot(path=SHOTS+'/imp.png')
     # permissões
     pg.select_option('#role','gestor'); ok(pg.locator('[data-a=importar]').count()==0,'gestor não importa')

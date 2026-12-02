@@ -39,6 +39,7 @@ document.addEventListener('click',e=>{
  if(LOGIN_ACT[a]&&LOGIN_ACT[a](id,t)!=='pass')return;
  if(CAT_ACT[a]&&CAT_ACT[a](id,t)!=='pass')return;
  if(PLAN_ACT[a]&&PLAN_ACT[a](id,t)!=='pass')return;
+ if(SYNC_ACT[a]&&SYNC_ACT[a](id,t)!=='pass')return;
  if(STAFF_ACT[a]&&STAFF_ACT[a](id,t)!=='pass')return;
  switch(a){
   case'acessos':S.view='acessos';S.ax='usuarios';render();break;
