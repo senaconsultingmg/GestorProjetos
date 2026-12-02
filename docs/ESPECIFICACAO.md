@@ -76,6 +76,8 @@ O acesso é definido por **funções**. O administrador cria um perfil (cargo), 
 | Grupo | Função | O que permite |
 | --- | --- | --- |
 | Projetos | `proj_gerir` | Criar, editar e encerrar projetos; concluir etapas |
+| Projetos | `proj_exportar` | Exportar o projeto para Excel (seção 4.9). Inicialmente coordenação e administrador; concedida em Perfis e funções |
+| Projetos | `proj_importar` | Importar projeto do Excel: criar novo ou atualizar o de origem com confirmação (seção 4.9). Inicialmente coordenação e administrador; concedida em Perfis e funções |
 | Projetos | `cad_edit` | Editar cadastro, documentos, contas e critérios da auditoria |
 | Projetos | `ver_inativos` | Ver projetos inativos |
 | Plano e orçamento | `plano_edit` | Criar ações e metas |
@@ -226,6 +228,19 @@ O staff são os recursos diretos do projeto. A equipe nasce no orçamento, é ca
 - **Abrir e baixar:** no sistema real o arquivo fica no destino configurado e é aberto por link assinado de curta duração, gerado no servidor após conferir a permissão do usuário. PDF e imagem abrem no próprio navegador; há botão de baixar. No protótipo só o nome é guardado.
 - **ZIP de comprovantes:** gerado no servidor, por período e rubrica, com pastas por rubrica e centro de custo e um índice (planilha) que liga cada arquivo ao lançamento.
 
+### 4.9 Importação e exportação do projeto (Excel)
+
+**Layout normalizado `GPP-PROJETO` v0.2:** um arquivo .xlsx por projeto, em que **cada aba é uma tabela** do banco: 1ª linha com os nomes técnicos das colunas e uma linha por registro, um valor por célula, sem totais e sem células compostas; as abas se ligam pelos ids (ex.: `centros.rubrica_id` → `rubricas.id`). Abas: `leia_me` (instruções, ignorada na importação), `controle` (layout, versão, **chave do projeto**, projeto de origem, quem e quando exportou), `projeto`, `codigos`, `contas`, `fornecedores`, `meses_travados`, `rubricas`, `centros`, `valores_mes`, `documentos_exigidos`, `cotacoes_centro`, `acoes`, `metas`, `lancamentos`, `cotacoes_lancamento`, `documentos_lancamento`, `anexos` (só nomes; arquivos em ZIP à parte), `recebimentos`, `cargos`, `cargos_acoes`, `cargo_componentes` (mensais e de rescisão), `pessoas`, `pessoas_acoes`, `prestacao_equipe`, `prestacao_equipe_valores`, `rescisoes`. Valores aceitos de cada campo codificado estão na aba `leia_me`. Fora do arquivo: documentos pessoais da equipe, atendidos e frequência, calendário, auditoria, bens, documentos do cadastro, prestação por ação e históricos detalhados.
+
+- **Exportar** (`proj_exportar`, botão "Exportar (Excel)" no topo do projeto): gera o arquivo do projeto aberto e registra no histórico. Não altera nada. Todo projeto ganha uma **chave** permanente (`uid`), diferente do código exibido, que vai na aba `controle`.
+- **Importar** (`proj_importar`, botão "Importar projeto (Excel)" na lista de projetos), sempre em três passos:
+  1. **Ler e conferir, sem gravar:** só .xlsx de até 20 MB; o arquivo precisa ter a aba `controle` com o layout `GPP-PROJETO` (outra planilha é recusada); confere abas e colunas obrigatórias, ids únicos, ligações entre abas, datas e meses (AAAA-MM-DD / AAAA-MM; datas digitadas no Excel também valem), números, valores aceitos, mês dentro do período, centro de mão de obra só com lançamento da equipe, vagas × pessoas ativas, salário em todo cargo, documentos do catálogo (documento novo só com `catalogo_edit`). Qualquer erro impede tudo e a tela lista aba, linha e motivo.
+  2. **Prévia:** mostra o conteúdo e avisa se **já existe projeto parecido** (mesma chave, mesmo código externo, como o nº do processo, ou mesmo nome).
+  3. **Decidir e confirmar:**
+     - **Criar um projeto novo** (padrão): nunca toca o existente; recebe chave nova e nome que sinaliza a importação; se há projeto parecido, exige marcar "quero criar outro mesmo assim".
+     - **Atualizar o projeto de origem:** só aparece quando a chave do arquivo é a de um projeto existente e ativo; exige **motivo** e **digitar o nome do projeto**; recusa se a planilha alterar ou remover **lançamento aprovado** ou de **mês travado**, incluir lançamento em mês travado ou destravar mês; antes de aplicar guarda **cópia de segurança** (restaurável na mesma tela); mantém as áreas que o arquivo não traz e o histórico dos lançamentos; gera nova versão do projeto e registra no histórico.
+- Nada é apagado: restaurar a cópia de segurança também gera nova versão e fica no histórico.
+
 ## 5. Modelo de dados
 
 Tabelas relacionais no PostgreSQL, com chave primária `id` (uuid), `criado_em`, `atualizado_em` e `criado_por` em todas. Valores em `numeric(14,2)`; meses como `date` no dia 1. Nada é apagado de verdade onde há histórico: usa-se `ativo` ou `situacao`.
@@ -241,6 +256,9 @@ Tabelas relacionais no PostgreSQL, com chave primária `id` (uuid), `criado_em`,
 | Projeto | `projeto_codigos`, `projeto_documentos` | rótulo, valor; arquivo | projetos; `arquivos` |
 | Orçamento | `itens_mao_obra` | item_id (centro de custo), cargo, quantidade, tipo de contrato, carga horária diária/semanal/mensal, funções, observações | itens (1:1) |
 | Orçamento | `itens_mao_obra_componentes` | tipo (salário, encargo, benefício, documento), nome (copiado do catálogo), componente_catalogo_id, valor, é percentual, presta contas, documento_id + nome do documento (copiados), obrigatório | itens_mao_obra; catálogos |
+| Projeto | `projetos.chave` | uuid permanente do projeto (identifica o projeto em exportações e importações) | — |
+| Planilha | `importacoes` | projeto, arquivo, hash, modo (novo/atualizar), motivo, quem, quando, resumo, erros | projetos |
+| Planilha | `importacao_copias` | importação, cópia do projeto (jsonb) antes da atualização, restaurada_em, restaurada_por | importacoes |
 | Catálogo | `catalogo_documentos` | nome, padrão (NF, comprovante, foto), ativo | — (empresa inteira) |
 | Catálogo | `catalogo_componentes` | tipo (encargo, benefício), nome, é percentual, valor padrão, presta contas, documento_id, obrigatório, ativo | catalogo_documentos |
 | Catálogo | `catalogo_componentes` com tipo `rescisao` | documento_id, aplica (todos, CLT, demais), obrigatório, ativo | catalogo_documentos |

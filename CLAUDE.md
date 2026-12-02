@@ -26,12 +26,13 @@ prototipo/
     h_login.js              login simulado: entrar, primeiro acesso, bloqueio, sair
     i_catalogo.js           catálogos da empresa: documentos, componentes de mão de obra, modelos de cargo
     j_rescisao.js           desligamento, prestação da rescisão e lista de desligados
+    k_planilha.js           exportação e importação do projeto em Excel (layout normalizado v0.2), leitor/gerador de .xlsx
     f_actions.js            eventos (cliques, mudanças, envio de arquivos)
     z_tail.html
   construir.sh            junta a fonte e confere a sintaxe
   testar.sh               constrói e roda todos os testes; sai com erro se algum falhar
   testes/                 testes de navegador (Playwright, Python); _base.py resolve os caminhos
-  exportacao/             planilha de exportação de exemplo (layout v0.1, para crítica) e gerar.sh que a refaz
+  exportacao/             planilha de exemplo v0.1 (antiga, para leitura); o layout oficial é o v0.2 gerado pelo botão Exportar
 ```
 
 ## Pilha alvo
